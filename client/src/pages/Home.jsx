@@ -1,27 +1,38 @@
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation } from "react-router";
+import api, { SERVER_URL } from "../api.js";
 
 // Home page: where you land after logging in
 function Home() {
-    const navigate = useNavigate();
     // the log in page passes its success message along when it sends you here
     const location = useLocation();
     const message = location.state?.message;
 
-    // the log in page saves who you are in localStorage; nothing saved means not logged in
-    const user = JSON.parse(localStorage.getItem("user"));
-    if (!user)
-        return <Navigate to="/login" replace />;
+    // user stays undefined while we're still asking the server, then becomes the user or null
+    const [user, setUser] = useState(undefined);
 
-    function logOut() {
-        localStorage.removeItem("user");
-        navigate("/login");
-    }
+    // ask the server who's logged in (it checks the session cookie)
+    useEffect(() => {
+        api.get("/me")
+            .then((response) => setUser(response.data.user))
+            .catch(() => setUser(null));
+    }, []);
+
+    if (user === undefined)
+        return <p className="home-main">Loading...</p>;
+    // no session means not logged in, so back to the log in page
+    if (user === null)
+        return <Navigate to="/login" replace />;
 
     return (
         <div className="home">
             <header className="home-header">
                 <span className="home-logo">Pull Up<span className="dot">.</span></span>
-                <button type="button" onClick={logOut}>Log Out</button>
+                <nav className="home-nav">
+                    {/* these are server pages, so plain links to Express instead of router Links */}
+                    <a href={`${SERVER_URL}/profile`}>Profile</a>
+                    <a className="logout-link" href={`${SERVER_URL}/logout`}>Log Out</a>
+                </nav>
             </header>
             <main className="home-main">
                 {message && <p className="home-message">{message}</p>}

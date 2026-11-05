@@ -96,13 +96,24 @@ h1 {
     font-weight: 700;
 }
 
-.home-header button {
+/* Profile and Log Out sit side by side on the right */
+.home-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.home-nav a {
+    color: inherit;
+}
+
+/* Log Out is a link but looks like the orange button */
+.home-nav .logout-link {
     padding: 0.5rem 1rem;
     background-color: var(--orange);
     color: white;
-    border: none;
     border-radius: 4px;
-    cursor: pointer;
+    text-decoration: none;
 }
 
 /* Keeps the page content from stretching too wide on big screens */

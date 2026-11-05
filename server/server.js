@@ -1,13 +1,41 @@
 require("dotenv").config(); //loads environment variables from .env file
 const bcrypt = require("bcrypt"); //hashes passwords so we never store the real ones
 const cors = require("cors"); //lets the React app (a different port) call this server
+const session = require("express-session"); //remembers who's logged in between requests
 
 const express = require("express"); //imports the express module
 const app = express(); //creates the express application object
 app.use(express.json()); //parses incoming JSON requests
-//only the Vite dev server is allowed to call us from the browser
+
+//where the React app lives, used for cors and for links back to the log in page
 //(CLIENT_ORIGIN can override it, e.g. when the front end runs on another port)
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+const CLIENT_URL = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+//credentials: true lets the browser send the session cookie along with requests from React
+app.use(cors({ origin: CLIENT_URL, credentials: true }));
+
+//sessions: the user's info stays here on the server, the browser only holds a cookie with the session id
+//(these live in memory, so restarting the server logs everyone out - fine for now)
+app.use(session({
+    secret: process.env.SESSION_SECRET, //signs the cookie so nobody can fake one, kept in .env
+    resave: false,                      //don't save the session again if nothing changed
+    saveUninitialized: false,           //don't make a session until someone actually logs in
+    cookie: {
+        maxAge: 1000 * 60 * 60,         //log out automatically after an hour
+        httpOnly: true,                 //page scripts can't read the cookie
+        secure: false                   //would be true once the site runs on https
+    }
+}));
+
+//names come from what people typed, so clean them up before putting them in html
+//otherwise someone could sign up with a "name" that's actually a script tag
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
 const mysql = require("mysql2"); //uses new mysql package
 //connection settings come from .env so the password is never in the code
@@ -65,7 +93,8 @@ app.post("/register", async (req, res) => {
 
 //checks a username (school email) and password against the users table
 app.post("/login", (req, res) => {
-    const { username, password } = req.body;
+    //req.body is undefined if nothing was sent at all, the || {} keeps that from crashing
+    const { username, password } = req.body || {};
     //one message for every failure, so nobody can tell whether an email has an account
     const badLogin = { message: "The login credentials were incorrect." };
 
@@ -88,11 +117,50 @@ app.post("/login", (req, res) => {
         if (!matches)
             return res.status(401).json(badLogin);
 
-        //send back who they are, but never the password hash
-        res.json({
-            message: "You have logged in successfully",
-            user: { id: user.id, first_name: user.first_name, last_name: user.last_name, school_email: user.school_email },
-        });
+        //save who they are in the session (never the password hash)
+        //from here on every request with their cookie comes with req.session.user filled in
+        req.session.user = {
+            id: user.id,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            username: user.school_email,
+        };
+        res.json({ message: "You have logged in successfully", user: req.session.user });
+    });
+});
+
+//the React home page asks this who's logged in
+app.get("/me", (req, res) => {
+    if (!req.session.user)
+        return res.status(401).json({ message: "Not logged in" });
+    res.json({ user: req.session.user });
+});
+
+//profile page, straight from the server like the class examples
+//it reads the username out of the session, so it only works after logging in
+app.get("/profile", (req, res) => {
+    if (!req.session.user)
+        return res.send(`<p>You are not logged in. <a href="${CLIENT_URL}/login">Log in here</a></p>`);
+
+    const { first_name, last_name, username } = req.session.user;
+    res.send(`
+        <h1>Your Profile</h1>
+        <p>Hi ${escapeHtml(first_name)} ${escapeHtml(last_name)}!</p>
+        <p>Username: ${escapeHtml(username)}</p>
+        <p><a href="${CLIENT_URL}/home">Back to home</a> | <a href="/logout">Log out</a></p>
+    `);
+});
+
+//clicking a log out link lands here: wipe the session and say goodbye
+app.get("/logout", (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.log("Logout failed:", err);
+            return res.send("<p>Something went wrong logging you out. Please try again.</p>");
+        }
+        //the session is gone on our end, this tells the browser to drop its cookie too
+        res.clearCookie("connect.sid");
+        res.send(`<p>You have been logged out. <a href="${CLIENT_URL}/login">Log in again</a></p>`);
     });
 });
 

@@ -17,9 +17,8 @@ function LogIn() {
         const data = Object.fromEntries(new FormData(event.target));
 
         try {
+            // the server starts a session here and the browser keeps the cookie it sends back
             const response = await api.post("/login", data);
-            // remember who logged in so the home page knows (not real security yet, just for now)
-            localStorage.setItem("user", JSON.stringify(response.data.user));
             // go to the home page and hand it the "logged in successfully" message
             navigate("/home", { state: { message: response.data.message } });
         } catch (err) {
