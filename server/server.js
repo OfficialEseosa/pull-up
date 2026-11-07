@@ -37,16 +37,10 @@ function escapeHtml(text) {
         .replace(/'/g, "&#39;");
 }
 
-const mysql = require("mysql2"); //uses new mysql package
-//connection settings come from .env so the password is never in the code
-const conn = mysql.createConnection(
-    {
-        host:process.env.DB_HOST,
-        user:process.env.DB_USER,
-        password:process.env.DB_PASSWORD,
-        database:process.env.DB_NAME,
-        port:process.env.DB_PORT
-    });
+const { page, messagePage } = require("./pages"); //our own file that gives server pages the Pull Up look
+
+//the MySQL connection, set up in db.js so the files in routes/ can share it
+const conn = require("./db");
 
 //opens the connection and logs whether it worked
 conn.connect(function(err)
@@ -116,7 +110,6 @@ app.post("/login", (req, res) => {
         const matches = await bcrypt.compare(password, user.password);
         if (!matches)
             return res.status(401).json(badLogin);
-
         //save who they are in the session (never the password hash)
         //from here on every request with their cookie comes with req.session.user filled in
         req.session.user = {
@@ -140,15 +133,41 @@ app.get("/me", (req, res) => {
 //it reads the username out of the session, so it only works after logging in
 app.get("/profile", (req, res) => {
     if (!req.session.user)
-        return res.send(`<p>You are not logged in. <a href="${CLIENT_URL}/login">Log in here</a></p>`);
+        return res.send(messagePage("Profile", "You're not logged in.", "Log in to see your profile.", `${CLIENT_URL}/login`, "Log in"));
 
     const { first_name, last_name, username } = req.session.user;
-    res.send(`
-        <h1>Your Profile</h1>
-        <p>Hi ${escapeHtml(first_name)} ${escapeHtml(last_name)}!</p>
-        <p>Username: ${escapeHtml(username)}</p>
-        <p><a href="${CLIENT_URL}/home">Back to home</a> | <a href="/logout">Log out</a></p>
-    `);
+    //"Raphael Omorose" becomes "RO" for the round badge, same as the home page
+    const initials = (first_name.charAt(0) + last_name.charAt(0)).toUpperCase();
+
+    //page() adds the fonts and styles around this html (see pages.js)
+    res.send(page("Profile", `
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="wordmark" href="${CLIENT_URL}/home">Pull Up<span class="dot">.</span></a>
+            <a class="button button-quiet" href="/logout">Log out</a>
+        </div>
+    </header>
+    <main class="main">
+        <h1>Your profile<span class="dot">.</span></h1>
+        <div class="card">
+            <div class="profile-head">
+                <span class="avatar" aria-hidden="true">${escapeHtml(initials)}</span>
+                <div>
+                    <p class="profile-name">Hi ${escapeHtml(first_name)} ${escapeHtml(last_name)}!</p>
+                    <p class="muted">Georgia State student</p>
+                </div>
+            </div>
+            <dl class="details">
+                <div>
+                    <dt>Username</dt>
+                    <dd>${escapeHtml(username)}</dd>
+                </div>
+            </dl>
+            <div class="actions">
+                <a class="button button-primary" href="${CLIENT_URL}/home">Back to events</a>
+            </div>
+        </div>
+    </main>`));
 });
 
 //clicking a log out link lands here: wipe the session and say goodbye
@@ -156,11 +175,11 @@ app.get("/logout", (req, res) => {
     req.session.destroy((err) => {
         if (err) {
             console.log("Logout failed:", err);
-            return res.send("<p>Something went wrong logging you out. Please try again.</p>");
+            return res.send(messagePage("Log out", "That didn't work.", "Something went wrong logging you out. Please try again.", "/logout", "Try again"));
         }
         //the session is gone on our end, this tells the browser to drop its cookie too
         res.clearCookie("connect.sid");
-        res.send(`<p>You have been logged out. <a href="${CLIENT_URL}/login">Log in again</a></p>`);
+        res.send(messagePage("Logged out", "You're logged out.", "See you at the next one.", `${CLIENT_URL}/login`, "Log in again"));
     });
 });
 
