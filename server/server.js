@@ -54,15 +54,17 @@ conn.connect(function(err)
 
 //creates a new account from the sign up form
 app.post("/register", async (req, res) => {
-    const { first_name, last_name, personal_email, school_email, password, confirm_password } = req.body;
+    //req.body is undefined if nothing was sent at all, the || {} keeps that from crashing
+    const { first_name, last_name, personal_email, school_email, password } = req.body || {};
     //an empty phone box comes through as "", but the column should be NULL when there's no number
-    const phone_number = req.body.phone_number || null;
+    const phone_number = (req.body || {}).phone_number || null;
 
     //the browser checks these too, but anyone can skip the browser, so check again here
     if (!first_name || !last_name || !personal_email || !school_email || !password)
         return res.status(400).json({ message: "Please fill in every required field." });
-    if (password !== confirm_password)
-        return res.status(400).json({ message: "The passwords don't match." });
+    //the form has a Show button instead of a second "confirm password" box, so length is the only password rule
+    if (password.length < 8)
+        return res.status(400).json({ message: "Use a password with at least 8 characters." });
     if (!school_email.toLowerCase().endsWith("@student.gsu.edu"))
         return res.status(400).json({ message: "Use your GSU student email (ends in @student.gsu.edu)." });
 

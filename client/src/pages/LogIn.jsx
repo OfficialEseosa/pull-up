@@ -1,52 +1,84 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import api from "../api.js";
+import AuthLayout from "../components/AuthLayout.jsx";
+import { Field, PasswordField } from "../components/Field.jsx";
 
-// Log in page: same layout and card as the sign up page
+// Log in page
 function LogIn() {
-    // error is the "credentials were incorrect" message
+    // what's typed in the two boxes, kept in state so a failed log in doesn't wipe them
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    // error is the server's message, sending is true while we wait for the server
     const [error, setError] = useState("");
+    const [sending, setSending] = useState(false);
     const navigate = useNavigate();
+    // if they were sent here from another page (a shared group link, say), that page's address is in "?from="
+    const [searchParams] = useSearchParams();
+    const from = searchParams.get("from");
+    // only go back to an address on this site: it has to start with one slash, not two
+    // (two slashes would be a link to some other website, which a sneaky link could try)
+    const safeFrom = from && from.startsWith("/") && !from.startsWith("//") ? from : null;
 
     async function handleSubmit(event) {
         // keep the page from reloading
         event.preventDefault();
+        // ignore extra clicks while the first request is still out
+        if (sending)
+            return;
         setError("");
-
-        // { username: "...", password: "..." } from the inputs' names
-        const data = Object.fromEntries(new FormData(event.target));
+        setSending(true);
 
         try {
             // the server starts a session here and the browser keeps the cookie it sends back
-            const response = await api.post("/login", data);
-            // go to the home page and hand it the "logged in successfully" message
-            navigate("/home", { state: { message: response.data.message } });
+            const response = await api.post("/login", { username: username.trim(), password });
+            // go back to the page they wanted, or to the home page with the "logged in successfully" message
+            if (safeFrom)
+                navigate(safeFrom, { replace: true });
+            else
+                navigate("/home", { state: { message: response.data.message } });
         } catch (err) {
             setError(err.response?.data?.message || "Couldn't reach the server. Is it running?");
+            setSending(false);
         }
     }
 
     return (
-        <div className="auth-page">
-            <h1>Pull Up<span className="dot">.</span></h1>
+        <AuthLayout>
+            {/* noValidate turns off the browser's own popups so our messages are the only ones */}
+            <form className="auth-form" onSubmit={handleSubmit} noValidate>
+                <h2>Log in</h2>
+                <p className="auth-switch">New here? <Link to="/">Create an account</Link></p>
 
-            {error ? (
-                // a failed log in gets its own message with a way back to the form
-                <div className="data-form">
-                    <h2>{error}</h2>
-                    <p><Link to="/login" onClick={() => setError("")}>Back to log in</Link></p>
-                </div>
-            ) : (
-                <form className="data-form" onSubmit={handleSubmit}>
-                    <h2>Log In to Pull Up</h2>
-                    <p>Don't have an account? <Link to="/">Sign Up</Link></p>
-                    {/* there's no username column, so your school email is your username */}
-                    <label>Username (School Email): <input type="email" name="username" placeholder="jdoe1@student.gsu.edu" autoComplete="username" required/></label>
-                    <label>Password: <input type="password" name="password" autoComplete="current-password" required/></label>
-                    <button type="submit">Log In</button>
-                </form>
-            )}
-        </div>
+                {/* role="alert" makes screen readers read the message as soon as it appears */}
+                {error && <p className="form-alert" role="alert">{error} Check your email and password and try again.</p>}
+
+                {/* there's no username column, so your school email is your username */}
+                <Field
+                    label="School email"
+                    type="email"
+                    name="username"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    placeholder="jdoe1@student.gsu.edu"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck="false"
+                    required
+                />
+                <PasswordField
+                    label="Password"
+                    name="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete="current-password"
+                    required
+                />
+                <button className="button button-primary" type="submit" aria-disabled={sending}>
+                    {sending ? "Logging in..." : "Log in"}
+                </button>
+            </form>
+        </AuthLayout>
     );
 }
 

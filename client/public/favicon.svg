@@ -1,0 +1,5 @@
+<!-- The little picture on the browser tab: a dark rounded square with the logo's orange dot -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="8" fill="#1c1917" />
+    <circle cx="16" cy="16" r="6" fill="#ff5a36" />
+</svg>
