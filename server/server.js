@@ -41,6 +41,7 @@ const { page, messagePage } = require("./pages"); //our own file that gives serv
 
 //the MySQL connection, set up in db.js so the files in routes/ can share it
 const conn = require("./db");
+const { requireLogin } = require("./helpers"); //checks that a request comes from a logged in user
 
 //opens the connection and logs whether it worked
 conn.connect(function(err)
@@ -97,7 +98,7 @@ app.post("/login", (req, res) => {
     if (!username || !password)
         return res.status(400).json(badLogin);
 
-    const query = "SELECT id, first_name, last_name, school_email, password FROM users WHERE school_email = ?";
+    const query = "SELECT id, first_name, last_name, school_email, password, is_banned FROM users WHERE school_email = ?";
     conn.query(query, [username], async (err, rows) => {
         if (err) {
             console.log("Login failed:", err);
@@ -112,6 +113,10 @@ app.post("/login", (req, res) => {
         const matches = await bcrypt.compare(password, user.password);
         if (!matches)
             return res.status(401).json(badLogin);
+        //the password was right, but an admin locked this account
+        if (user.is_banned)
+            return res.status(403).json({ message: "This account has been suspended." });
+
         //save who they are in the session (never the password hash)
         //from here on every request with their cookie comes with req.session.user filled in
         req.session.user = {
@@ -125,10 +130,16 @@ app.post("/login", (req, res) => {
 });
 
 //the React home page asks this who's logged in
-app.get("/me", (req, res) => {
-    if (!req.session.user)
-        return res.status(401).json({ message: "Not logged in" });
-    res.json({ user: req.session.user });
+//requireLogin (from helpers.js) answers 401 by itself when nobody is logged in
+app.get("/me", requireLogin, (req, res) => {
+    //photo_v says whether they have a profile picture, is_admin decides if the Admin link shows
+    conn.query("SELECT photo_v FROM users WHERE id = ?", [req.user.id], (err, rows) => {
+        if (err) {
+            console.log("Loading the user failed:", err);
+            return res.status(500).json({ message: "Something went wrong. Please try again." });
+        }
+        res.json({ user: { ...req.session.user, photo_v: rows[0].photo_v, is_admin: req.user.is_admin } });
+    });
 });
 
 //profile page, straight from the server like the class examples
@@ -183,6 +194,15 @@ app.get("/logout", (req, res) => {
         res.clearCookie("connect.sid");
         res.send(messagePage("Logged out", "You're logged out.", "See you at the next one.", `${CLIENT_URL}/login`, "Log in again"));
     });
+});
+
+//the safety net: if any route above throws an error (a query failing, say), Express sends it here
+//a function with these four parameters is how Express knows it's the error handler
+//it has to come after every route so it can catch errors from all of them
+app.use((err, req, res, next) => {
+    //log the real error for us, but don't show database details to the user
+    console.log("Request failed:", req.method, req.path, err);
+    res.status(500).json({ message: "Something went wrong. Please try again." });
 });
 
 //PORT can be set when testing a second copy; normally it's 3000
