@@ -32,3 +32,22 @@ CREATE TABLE IF NOT EXISTS `users` (
 
 -- To make yourself an admin, run this with your own email:
 -- UPDATE users SET is_admin = 1 WHERE school_email = 'you@student.gsu.edu';
+
+-- Events table: one row per PIN event, filled in by server/pinEvents.js from PIN's RSS feed.
+-- The id is PIN's own event number (not AUTO_INCREMENT), so syncing the same event twice
+-- updates its row instead of adding a copy.
+CREATE TABLE IF NOT EXISTS `events` (
+  `id` int NOT NULL,                  -- the number at the end of pin.gsu.edu/event/12904577
+  `title` varchar(255) NOT NULL,
+  `description` text,                 -- plain text, the html is stripped before saving
+  `location` varchar(255),
+  `image_url` varchar(500),
+  `category` varchar(100),            -- PIN's theme, like Social or Arts
+  `starts_at` datetime NOT NULL,
+  `ends_at` datetime NOT NULL,
+  `url` varchar(500) NOT NULL,        -- link back to the event's page on PIN
+  `host` varchar(255),                -- the organization running it, like Spotlight Programs Board
+  `campus` varchar(60),               -- Atlanta, Decatur, ... (NULL when PIN doesn't say)
+  PRIMARY KEY (`id`),
+  KEY `starts_at` (`starts_at`)       -- index, because the events list sorts by start time
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

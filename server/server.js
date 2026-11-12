@@ -37,6 +37,7 @@ function escapeHtml(text) {
         .replace(/'/g, "&#39;");
 }
 
+const { startPinSync } = require("./pinEvents"); //our own file that fetches PIN's events feed
 const { page, messagePage } = require("./pages"); //our own file that gives server pages the Pull Up look
 
 //the MySQL connection, set up in db.js so the files in routes/ can share it
@@ -48,8 +49,11 @@ conn.connect(function(err)
 {
     if(err)
         console.log("Couldnt connect to MySQL",err);
-    else
+    else {
         console.log("Database connection established");
+        //once the database is ready, start copying PIN's events into the events table
+        startPinSync(conn);
+    }
 
 });
 
