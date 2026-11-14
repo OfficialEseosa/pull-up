@@ -51,3 +51,14 @@ CREATE TABLE IF NOT EXISTS `events` (
   PRIMARY KEY (`id`),
   KEY `starts_at` (`starts_at`)       -- index, because the events list sorts by start time
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Who tapped "Interested" on which event. One row per person per event.
+-- ON DELETE CASCADE: if the user (or the event) is deleted, their rows here go with them.
+CREATE TABLE IF NOT EXISTS `event_interest` (
+  `user_id` int NOT NULL,
+  `event_id` int NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`, `event_id`),   -- the pair is the key, so nobody can be interested twice
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

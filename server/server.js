@@ -146,6 +146,10 @@ app.get("/me", requireLogin, (req, res) => {
     });
 });
 
+//the rest of the site's routes live in the routes folder, one file per topic
+//app.use() plugs each file's routes into the app
+app.use(require("./routes/events"));        //PIN events and the Interested button
+
 //profile page, straight from the server like the class examples
 //it reads the username out of the session, so it only works after logging in
 app.get("/profile", (req, res) => {
