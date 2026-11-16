@@ -1,45 +1,24 @@
-import { useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router";
-import api, { SERVER_URL } from "../api.js";
+import { useLocation, useOutletContext } from "react-router";
+import PinEvents from "../components/PinEvents.jsx";
 
 // Home page: where you land after logging in
 function Home() {
-    // the log in page passes its success message along when it sends you here
+    // AppShell already asked the server who's logged in and passes the user down
+    const { user } = useOutletContext();
+    // the log in and sign up pages pass a success message along when they send you here
     const location = useLocation();
     const message = location.state?.message;
 
-    // user stays undefined while we're still asking the server, then becomes the user or null
-    const [user, setUser] = useState(undefined);
-
-    // ask the server who's logged in (it checks the session cookie)
-    useEffect(() => {
-        api.get("/me")
-            .then((response) => setUser(response.data.user))
-            .catch(() => setUser(null));
-    }, []);
-
-    if (user === undefined)
-        return <p className="home-main">Loading...</p>;
-    // no session means not logged in, so back to the log in page
-    if (user === null)
-        return <Navigate to="/login" replace />;
-
     return (
-        <div className="home">
-            <header className="home-header">
-                <span className="home-logo">Pull Up<span className="dot">.</span></span>
-                <nav className="home-nav">
-                    {/* these are server pages, so plain links to Express instead of router Links */}
-                    <a href={`${SERVER_URL}/profile`}>Profile</a>
-                    <a className="logout-link" href={`${SERVER_URL}/logout`}>Log Out</a>
-                </nav>
-            </header>
-            <main className="home-main">
-                {message && <p className="home-message">{message}</p>}
-                <h2>Welcome, {user.first_name}!</h2>
-                <p>PIN events and custom plans will show up here soon.</p>
-            </main>
-        </div>
+        <>
+            {/* role="status" makes screen readers read the message without interrupting */}
+            {message && <p className="flash" role="status">{message}</p>}
+
+            <h1 className="home-title">Hey {user.first_name}, what are you pulling up to?</h1>
+
+            <p className="home-lede">Everything happening at Georgia State, straight from PIN. Pick one and find your group.</p>
+            <PinEvents />
+        </>
     );
 }
 

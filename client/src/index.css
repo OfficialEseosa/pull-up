@@ -444,54 +444,803 @@ button, input {
     font-weight: 600;
 }
 
-/* Home page styles */
+/* ---------- Home page ---------- */
 
-/* White bar across the top with the logo on the left and Log Out on the right */
-.home-header {
+.page-loading {
+    padding: 2rem;
+    text-align: center;
+}
+
+/* The bar across the top. position: sticky keeps it on screen while the page scrolls. */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 2rem;
-    background-color: white;
-    border-bottom: 1px solid #ccc;
+    gap: 1rem;
+    max-width: 52rem;
+    height: var(--topbar-height);
+    margin: 0 auto;
+    padding: 0 1.25rem;
 }
 
-/* Smaller version of the logo for the top bar */
-.home-logo {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 1.75rem;
-    font-weight: 700;
-}
-
-/* Profile and Log Out sit side by side on the right */
-.home-nav {
+.topbar-nav {
     display: flex;
     align-items: center;
     gap: 1rem;
 }
 
-.home-nav a {
-    color: inherit;
-}
-
-/* Log Out is a link but looks like the orange button */
-.home-nav .logout-link {
-    padding: 0.5rem 1rem;
-    background-color: var(--orange);
-    color: white;
-    border-radius: 4px;
+.avatar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
     text-decoration: none;
 }
 
-/* Keeps the page content from stretching too wide on big screens */
-.home-main {
-    max-width: 800px;
+.avatar-link:hover {
+    text-decoration: underline;
+}
+
+/* The round badge with the person's photo or initial (the sizes are further down) */
+.avatar {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: cover; /* crops a photo to fill the circle instead of squishing it */
+    border-radius: var(--radius-full);
+    background-color: var(--ink);
+    color: white;
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+/* Keeps the page content in one readable column */
+.page {
+    max-width: 52rem;
     margin: 0 auto;
-    padding: 2rem;
+    padding: 2rem 1.25rem 4rem;
 }
 
 /* Green note for "You have logged in successfully" */
-.home-message {
-    color: #1e7e34;
+.flash {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-md);
+    background-color: var(--success-bg);
+    color: var(--success);
     font-weight: 600;
+}
+
+.home-title {
+    max-width: 16ch;
+    font-size: clamp(2rem, 1.3rem + 3.2vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.02;
+}
+
+.home-lede {
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+    color: var(--text-muted);
+}
+
+/* ---------- Filters ---------- */
+
+.events {
+    margin-top: 2rem;
+}
+
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.search-input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: 1rem;
+}
+
+.search-input:hover {
+    border-color: var(--ink);
+}
+
+/* A row of filter buttons. It wraps on wide screens and scrolls sideways on phones. */
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.chip {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--fast), border-color var(--fast);
+}
+
+.chip:hover {
+    border-color: var(--ink);
+}
+
+/* the chip that's switched on turns dark */
+.chip[aria-pressed="true"] {
+    border-color: var(--ink);
+    background-color: var(--ink);
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .chip-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        /* lets the row scroll right to the screen edges instead of stopping at the page padding */
+        margin: 0 -1.25rem;
+        padding: 2px 1.25rem;
+        scrollbar-width: none; /* hides the scrollbar, swiping still works */
+    }
+}
+
+/* "42 events" on the left, "Clear filters" on the right */
+.results-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+}
+
+/* A box for "nothing matches" and "couldn't load" messages */
+.notice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+}
+
+/* ---------- Event list ---------- */
+
+.day {
+    margin-top: 2rem;
+}
+
+/* "Today." "Tomorrow." etc. Each heading sticks under the top bar while its day scrolls past. */
+.day-heading {
+    position: sticky;
+    top: var(--topbar-height);
+    z-index: 2;
+    margin: 0 -0.25rem;
+    padding: 0.625rem 0.25rem;
+    background-color: var(--bg);
+    font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+    font-weight: 700;
+}
+
+.event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* One event: picture on the left, details on the right.
+   position: relative is what the stretched title link below measures itself against. */
+.event {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--fast), border-color var(--fast);
+}
+
+/* :has() styles the card when the link inside it is hovered or focused */
+.event:has(.event-title a:hover) {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+}
+
+.event:has(.event-title a:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Square slot for the picture. Every card has one, so the text always lines up. */
+.event-media {
+    flex-shrink: 0; /* keeps the picture from shrinking when the text is long */
+    display: grid;
+    place-items: center;
+    width: 6rem;
+    height: 6rem;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    /* events with no picture show a tile in their category's colors (set at the bottom of this file) */
+    background-color: var(--cat-bg, var(--bg-sunken));
+    color: var(--cat-text, var(--text-muted));
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+/* object-fit crops the picture to fill the square instead of squishing it */
+.event-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* min-width: 0 lets long words wrap inside the card instead of pushing it wider */
+.event-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+}
+
+.event-time {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--orange-text);
+}
+
+/* The orange dot beside "Happening now" */
+.live-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.375rem;
+    border-radius: var(--radius-full);
+    background-color: var(--orange);
+}
+
+.event-title {
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+}
+
+.event-title a {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+}
+
+/* The link's invisible ::after covers the whole card, so clicking anywhere on the card opens the event */
+.event-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+}
+
+/* the card already shows the focus outline, so the link doesn't need its own */
+.event-title a:focus-visible {
+    outline: none;
+}
+
+.event-place {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+}
+
+/* Shows the first two lines of the description, then cuts off with "..." */
+.event-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.9375rem;
+}
+
+/* The small colored category label */
+.tag {
+    margin-top: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--cat-bg, var(--bg-sunken));
+    color: var(--cat-text, var(--text-muted));
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.show-more {
+    width: 100%;
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .event {
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .event-media {
+        width: 4.5rem;
+        height: 4.5rem;
+        font-size: 2rem;
+    }
+
+    /* phones only have room for the essentials */
+    .event-description {
+        display: none;
+    }
+
+    .avatar-link-name {
+        display: none; /* just the round badge, without the name */
+    }
+}
+
+/* ---------- Loading skeletons ---------- */
+
+.skeleton .event-media,
+.skeleton-line {
+    background-color: var(--bg-sunken);
+}
+
+.skeleton-line {
+    width: 100%;
+    height: 0.875rem;
+    margin: 0.25rem 0;
+    border-radius: var(--radius-sm);
+}
+
+.skeleton-line.short {
+    width: 30%;
+}
+
+.skeleton-line.medium {
+    width: 60%;
+}
+
+.skeleton .event-body {
+    flex: 1;
+}
+
+/* ---------- Motion ----------
+   Only people who haven't asked their computer to reduce motion get the animations */
+@media (prefers-reduced-motion: no-preference) {
+    /* a slow fade on the loading placeholders */
+    .skeleton {
+        animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    /* a soft ring that pulses out from the "Happening now" dot */
+    .live-dot {
+        animation: ping 1.8s ease-out infinite;
+    }
+}
+
+@keyframes pulse {
+    50% { opacity: 0.55; }
+}
+
+@keyframes ping {
+    0% { box-shadow: 0 0 0 0 rgb(255 90 54 / 0.5); }
+    100% { box-shadow: 0 0 0 0.5rem rgb(255 90 54 / 0); }
+}
+
+/* ---------- Category colors ----------
+   Each class sets two variables, and .tag and .event-media above read them.
+   None of them are red or orange, so the brand orange stays special. */
+.cat-social { --cat-text: #a3245f; --cat-bg: #fde8f1; }
+.cat-arts { --cat-text: #6d35b5; --cat-bg: #f1e9fd; }
+.cat-athletics { --cat-text: #0b5cab; --cat-bg: #e3f0fc; }
+.cat-cultural { --cat-text: #0d6e78; --cat-bg: #def5f6; }
+.cat-communityservice { --cat-text: #1f7038; --cat-bg: #e4f5e7; }
+.cat-thoughtfullearning { --cat-text: #4a3fc0; --cat-bg: #ecebfe; }
+.cat-spirituality { --cat-text: #5a6a0a; --cat-bg: #f0f5cf; }
+.cat-fundraising { --cat-text: #735c00; --cat-bg: #fbf3c4; }
+.cat-groupbusiness { --cat-text: #475361; --cat-bg: #e9edf1; }
+
+/* ---------- The frame around every logged in page ---------- */
+
+/* "Skip to content" sits off screen until a keyboard user tabs to it */
+.skip-link {
+    position: absolute;
+    top: -4rem;
+    left: 1rem;
+    z-index: 5;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--ink);
+    color: white;
+}
+
+.skip-link:focus {
+    top: 0.5rem;
+}
+
+/* The tabs in the top bar: Events, Groups, My plans, Crews */
+.tabs {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.tabs a {
+    position: relative; /* so the orange dot below can sit under the word */
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--fast), background-color var(--fast);
+}
+
+.tabs a:hover {
+    background-color: var(--bg);
+    color: var(--ink);
+}
+
+/* react-router adds class="active" to the tab for the page you're on */
+.tabs a.active {
+    color: var(--ink);
+}
+
+/* the logo's orange dot marks the current tab */
+.tabs a.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-full);
+    background-color: var(--orange);
+    transform: translateX(-50%);
+}
+
+/* On a phone the tabs move to a bar along the bottom, where a thumb can reach them */
+@media (max-width: 700px) {
+    .tabs {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 3;
+        justify-content: space-around;
+        /* env(safe-area-inset-bottom) keeps the bar clear of the iPhone home indicator */
+        padding: 0.375rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background-color: var(--surface);
+    }
+
+    .tabs a {
+        padding: 0.5rem 0.625rem 0.75rem;
+        font-size: 0.9375rem;
+    }
+
+    .tabs a.active::after {
+        bottom: 0.25rem;
+    }
+
+    /* leaves room at the end of the page so the bottom bar never covers the last thing on it */
+    .page {
+        padding-bottom: 6.5rem;
+    }
+}
+
+/* ---------- Shared pieces ---------- */
+
+/* Avatar sizes. The default (md) is set on .avatar itself. */
+/* Six colors for people without a photo, so a row of initials isn't a row of identical black circles.
+   tone-0 keeps the default dark circle; the rest borrow the soft category colors. */
+.tone-1 { background-color: #fde8f1; color: #a3245f; }
+.tone-2 { background-color: #e3f0fc; color: #0b5cab; }
+.tone-3 { background-color: #e4f5e7; color: #1f7038; }
+.tone-4 { background-color: #f1e9fd; color: #6d35b5; }
+.tone-5 { background-color: #fbf3c4; color: #735c00; }
+
+.avatar-xs { width: 1.25rem; height: 1.25rem; font-size: 0.625rem; }
+.avatar-sm { width: 2rem; height: 2rem; font-size: 0.8125rem; }
+.avatar-xl { width: 5.5rem; height: 5.5rem; font-family: var(--font-display); font-size: 2.25rem; }
+
+/* A row of faces that overlap a little, each with a ring so they read as separate */
+.face-row {
+    display: flex;
+}
+
+.face-row .avatar {
+    margin-left: -0.375rem;
+    box-shadow: 0 0 0 2px var(--surface);
+}
+
+.face-row .avatar:first-child {
+    margin-left: 0;
+}
+
+/* Smaller buttons for inside cards and rows */
+.button-small {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
+}
+
+/* "Interested" once it's switched on */
+.button-on {
+    border-color: var(--orange-text);
+    background-color: var(--orange-tint);
+    color: var(--orange-text);
+}
+
+/* Red buttons for things that can't be undone */
+.button-danger {
+    background-color: var(--error);
+    color: white;
+}
+
+.button-danger-quiet {
+    border-color: var(--error);
+    background-color: var(--surface);
+    color: var(--error);
+}
+
+.button-danger-quiet:hover {
+    background-color: var(--error-bg);
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.muted {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+}
+
+/* The heading at the top of a page, with room for one button on the right */
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-head h1,
+.detail h1,
+.form-page h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-weight: 700;
+}
+
+.page-lede {
+    max-width: 46ch;
+    margin-top: 0.375rem;
+    font-size: 1.0625rem;
+    color: var(--text-muted);
+}
+
+/* "Back" at the top of a detail page. It's sometimes a link and sometimes a button, so both get the same look. */
+.back-link {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.back-link::before {
+    content: "\2039\00a0"; /* a small left-pointing mark and a space */
+}
+
+.back-link:hover {
+    color: var(--ink);
+}
+
+/* Status labels: "Needs 2 more", "It's on", "Full", "You're in", and friends */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-full);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pill-forming { background-color: var(--orange-tint); color: var(--orange-text); }
+.pill-on { background-color: var(--ink); color: white; }
+.pill-full { background-color: var(--bg-sunken); color: var(--text-muted); }
+.pill-crew { background-color: #ecebfe; color: #4a3fc0; }
+.pill-mine { background-color: var(--success-bg); color: var(--success); }
+.pill-omw { background-color: var(--bg-sunken); color: var(--text); }
+.pill-here { background-color: var(--success-bg); color: var(--success); }
+
+/* the orange dot inside "It's on" */
+.pill-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--orange);
+}
+
+.tag-groups { background-color: var(--orange-tint); color: var(--orange-text); }
+.tag-vibe { margin-top: 0; background-color: var(--bg-sunken); color: var(--text); }
+
+/* the row of small labels at the bottom of an event card */
+.event-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+/* The search box and the campus dropdown share a row */
+.filter-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.campus-select {
+    flex-shrink: 0;
+    max-width: 11rem;
+    min-height: 3rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+
+/* ---------- Detail pages: one event, one group, one crew, one person ---------- */
+
+.detail {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 42rem;
+}
+
+.detail-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+}
+
+.detail-head .event-media {
+    width: 7.5rem;
+    height: 7.5rem;
+}
+
+.detail-head .tag {
+    margin-top: 0;
+}
+
+.detail-head h1 {
+    margin-top: 0.5rem;
+}
+
+.detail-host {
+    margin-top: 0.375rem;
+    color: var(--text-muted);
+}
+
+/* The When / Where / Campus boxes */
+.facts {
+    display: grid;
+    /* as many columns as fit, each at least 10rem wide, so it reflows by itself on a phone */
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.facts div,
+.stat-row div {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+}
+
+.facts dt,
+.stat-row dt {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.interested-people {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+}
+
+.interested-people .avatar {
+    box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* pre-line keeps the line breaks people typed (and the ones in PIN's descriptions) */
+.detail-description {
+    max-width: 65ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.detail-section h2,
+.chat h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.group-head-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.625rem;
+}
+
+.group-head .flash {
+    margin: 0.75rem 0 0;
 }

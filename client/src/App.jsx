@@ -1,7 +1,19 @@
-import { Routes, Route } from "react-router"
+import { Link, Routes, Route } from "react-router"
+import AppShell from "./components/AppShell.jsx"
 import SignUp from "./pages/SignUp.jsx"
 import LogIn from "./pages/LogIn.jsx"
 import Home from "./pages/Home.jsx"
+import EventDetail from "./pages/EventDetail.jsx"
+
+// What shows for an address that isn't one of the pages below
+function NotFound() {
+  return (
+    <div className="notice">
+      <p><strong>That page doesn't exist.</strong> The link may be old, or the group may have been cancelled.</p>
+      <Link className="button button-quiet" to="/home">Back to events</Link>
+    </div>
+  )
+}
 
 // Maps each URL to the page component it shows
 function App() {
@@ -10,7 +22,16 @@ function App() {
       {/* Home address (localhost:5173) shows the sign up page */}
       <Route path="/" element={<SignUp />} />
       <Route path="/login" element={<LogIn />} />
-      <Route path="/home" element={<Home />} />
+
+      {/* Every page in here needs you to be logged in.
+          AppShell checks that, draws the top bar, and shows the matching page inside it.
+          A ":id" in a path is a blank that matches anything, so /groups/12 and /groups/40 both show GroupDetail. */}
+      <Route element={<AppShell />}>
+        <Route path="/home" element={<Home />} />
+        <Route path="/events/:id" element={<EventDetail />} />
+        {/* "*" catches every address that didn't match anything above */}
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
   )
 }
