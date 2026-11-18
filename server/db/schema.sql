@@ -62,3 +62,89 @@ CREATE TABLE IF NOT EXISTS `event_interest` (
   FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Crews: a saved friend group you can bring to any plan.
+CREATE TABLE IF NOT EXISTS `crews` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(60) NOT NULL,
+  `owner_id` int NOT NULL,               -- the person who made the crew
+  `join_code` char(6) NOT NULL UNIQUE,   -- friends type this code to join
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`owner_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Who is in which crew. 'invited' means they were asked but haven't said yes yet.
+CREATE TABLE IF NOT EXISTS `crew_members` (
+  `crew_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `status` enum('invited', 'member') NOT NULL DEFAULT 'member',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`crew_id`, `user_id`),
+  FOREIGN KEY (`crew_id`) REFERENCES `crews` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Groups: a set of students going to something together.
+-- (the table is called meet_groups because GROUPS is a reserved word in MySQL)
+-- A group is either for a PIN event (event_id is set) or for a custom plan
+-- (event_id is NULL and the title, place, and starts_at columns describe the plan).
+CREATE TABLE IF NOT EXISTS `meet_groups` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `host_id` int NOT NULL,                 -- the person who started the group
+  `event_id` int,                         -- the PIN event, or NULL for a custom plan
+  `title` varchar(120),                   -- custom plans only: what the plan is
+  `place` varchar(255),                   -- custom plans only: where it happens
+  `starts_at` datetime,                   -- custom plans only: when it happens
+  `details` varchar(500),                 -- a note from the host
+  `meet_spot` varchar(120) NOT NULL,      -- where on campus the group meets first
+  `meet_at` datetime NOT NULL,            -- when they meet there
+  `capacity` tinyint NOT NULL DEFAULT 6,  -- the most people the group can hold
+  `approval` enum('open', 'request') NOT NULL DEFAULT 'request', -- open = anyone joins, request = the host approves
+  `vibe` varchar(30),                     -- one word for the mood, like Chill
+  `crew_id` int,                          -- if set, only that crew can see the group
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `event_id` (`event_id`),
+  FOREIGN KEY (`host_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE,
+  -- SET NULL: deleting a crew doesn't delete its groups, they just become public
+  FOREIGN KEY (`crew_id`) REFERENCES `crews` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Who is in which group. The host gets a row here too.
+-- 'pending' is a join request the host hasn't answered yet.
+CREATE TABLE IF NOT EXISTS `group_members` (
+  `group_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `status` enum('pending', 'member') NOT NULL,
+  `message` varchar(280),                 -- the note sent along with a join request
+  `arrival` enum('none', 'omw', 'here') NOT NULL DEFAULT 'none', -- the check-in at the meeting spot
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`group_id`, `user_id`),
+  FOREIGN KEY (`group_id`) REFERENCES `meet_groups` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Notifications: one row per thing we want to tell someone (a join request, an approval, ...).
+CREATE TABLE IF NOT EXISTS `notifications` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,                 -- who it's for
+  `body` varchar(255) NOT NULL,           -- the sentence shown in the list
+  `link` varchar(255),                    -- the page to open when it's clicked
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `user_unread` (`user_id`, `is_read`), -- index, because the bell counts unread rows a lot
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Blocks: blocker_id doesn't want to see or hear from blocked_id.
+CREATE TABLE IF NOT EXISTS `blocks` (
+  `blocker_id` int NOT NULL,
+  `blocked_id` int NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`blocker_id`, `blocked_id`),
+  FOREIGN KEY (`blocker_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`blocked_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
