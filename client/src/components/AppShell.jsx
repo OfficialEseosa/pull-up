@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
-import api, { loginAddress, SERVER_URL } from "../api.js";
+import api, { loginAddress } from "../api.js";
+import Avatar from "./Avatar.jsx";
 
 // the main sections of the site, shown in the top bar (and along the bottom on a phone)
 const TABS = [
@@ -56,8 +57,10 @@ function AppShell() {
                         ))}
                     </nav>
                     <nav className="topbar-nav" aria-label="Account">
-                        <a className="avatar-link" href={SERVER_URL + "/profile"}>Profile</a>
-                        <a className="avatar-link" href={SERVER_URL + "/logout"}>Log out</a>
+                        <NavLink className="avatar-link" to="/profile">
+                            <Avatar person={user} size="sm" />
+                            <span className="avatar-link-name">{user.first_name}</span>
+                        </NavLink>
                     </nav>
                 </div>
             </header>

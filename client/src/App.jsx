@@ -4,6 +4,8 @@ import SignUp from "./pages/SignUp.jsx"
 import LogIn from "./pages/LogIn.jsx"
 import Home from "./pages/Home.jsx"
 import EventDetail from "./pages/EventDetail.jsx"
+import Person from "./pages/Person.jsx"
+import Profile from "./pages/Profile.jsx"
 
 // What shows for an address that isn't one of the pages below
 function NotFound() {
@@ -29,6 +31,8 @@ function App() {
       <Route element={<AppShell />}>
         <Route path="/home" element={<Home />} />
         <Route path="/events/:id" element={<EventDetail />} />
+        <Route path="/people/:id" element={<Person />} />
+        <Route path="/profile" element={<Profile />} />
         {/* "*" catches every address that didn't match anything above */}
         <Route path="*" element={<NotFound />} />
       </Route>

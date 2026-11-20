@@ -1126,6 +1126,15 @@ button, input {
     font: inherit;
 }
 
+/* the "add a photo" reminder */
+.nudge {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--orange-tint);
+    color: var(--ink);
+}
+
 /* ---------- Detail pages: one event, one group, one crew, one person ---------- */
 
 .detail {
@@ -1243,4 +1252,355 @@ button, input {
 
 .group-head .flash {
     margin: 0.75rem 0 0;
+}
+
+/* The dark panel that says where and when to meet. It's the loudest thing on a group's page on purpose. */
+.meet-panel {
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--ink);
+    color: #e9e3df;
+}
+
+.meet-spot {
+    margin-top: 0.125rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.3rem + 2.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: white;
+    text-wrap: balance;
+}
+
+/* a crew's join code, spaced out so it's easy to read to someone */
+.meet-spot.code {
+    letter-spacing: 0.2em;
+}
+
+.meet-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* "in 40 min" */
+.meet-countdown {
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-full);
+    background-color: var(--orange);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.meet-here {
+    margin-top: 0.75rem;
+    font-weight: 700;
+    color: white;
+}
+
+.chip-on-dark {
+    border-color: rgb(255 255 255 / 0.4);
+    background-color: transparent;
+    color: white;
+}
+
+.chip-on-dark:hover {
+    border-color: white;
+}
+
+/* A white box holding one decision: join, check in, answer an invite */
+.action-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.action-box .field {
+    width: 100%;
+}
+
+/* Lists of people: members, requests, crew members, blocked people */
+.people-list,
+.plain-list,
+.notification-list,
+.report-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.people-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.people-list li:first-child {
+    border-top: none;
+}
+
+.people-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.people-main a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.people-main a:hover {
+    text-decoration: underline;
+}
+
+/* "Host", "You", "Owner", "Invited" beside a name */
+.role {
+    margin-left: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.people-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* the note someone wrote with a join request or a report */
+.request-note {
+    margin-top: 0.25rem;
+    font-style: italic;
+}
+
+/* Simple lists of links with a detail on the right */
+.plain-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.plain-list a {
+    color: var(--ink);
+}
+
+/* The safety reminders at the bottom of a group's page */
+.safety {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-sunken);
+    font-size: 0.9375rem;
+}
+
+.safety h2 {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    letter-spacing: 0;
+}
+
+.safety ul {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+}
+
+.person-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+/* ---------- Forms on the logged in pages ---------- */
+
+.form-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 38rem;
+}
+
+/* One white box of related fields. A <fieldset> with a <legend> is the html for exactly this. */
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    min-width: 0; /* fieldsets refuse to shrink without this */
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+
+.form-section legend {
+    padding: 0 0.5rem;
+    margin-left: -0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* "For Winter Formal, Friday at 7:00 PM" above the start-a-group form */
+.form-context {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--orange-tint);
+    color: var(--ink);
+}
+
+.form-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* chips that wrap onto as many lines as they need (the filter rows scroll sideways instead) */
+.chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* a chip with a tiny face in it, for quick invites */
+.chip-person {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* a label for a group of chips, styled like the labels on inputs */
+.field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.field-textarea {
+    min-height: 5rem;
+    padding: 0.625rem 0.875rem;
+    line-height: 1.5;
+    resize: vertical; /* people can drag it taller, but not wider than the form */
+    font-family: inherit;
+}
+
+.field-select {
+    font-family: inherit;
+}
+
+/* a field with its button on the same line */
+.inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.inline-form .field {
+    flex: 1;
+    min-width: 14rem;
+}
+
+.photo-row {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.photo-row .link-button {
+    margin-left: 0.75rem;
+}
+
+.photo-row .field-hint {
+    margin-top: 0.5rem;
+}
+
+/* ---------- The report pop-up ---------- */
+
+.dialog {
+    width: min(28rem, calc(100vw - 2rem));
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+}
+
+/* ::backdrop is the dimmed page behind an open <dialog> */
+.dialog::backdrop {
+    background-color: rgb(28 25 23 / 0.55);
+}
+
+.dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.dialog-body h2 {
+    font-size: 1.5rem;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+    .split,
+    .stat-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .split {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-head .event-media {
+        width: 5rem;
+        height: 5rem;
+    }
+
+    .group-card {
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .next-up {
+        padding: 1.25rem;
+    }
+
+    .campus-select {
+        max-width: 9.5rem;
+    }
+
+    /* request rows stack: the person on top, the Approve / Decline buttons under them */
+    .people-list li:has(.people-actions) {
+        flex-wrap: wrap;
+    }
+
+    .people-actions {
+        width: 100%;
+    }
 }

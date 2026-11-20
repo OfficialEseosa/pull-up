@@ -148,3 +148,20 @@ CREATE TABLE IF NOT EXISTS `blocks` (
   FOREIGN KEY (`blocker_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   FOREIGN KEY (`blocked_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Reports: a student flagging a person (and maybe a group) for the admins to look at.
+CREATE TABLE IF NOT EXISTS `reports` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `reporter_id` int NOT NULL,
+  `reported_user_id` int NOT NULL,
+  `group_id` int,                         -- the group it happened in, if there was one
+  `reason` varchar(40) NOT NULL,
+  `details` varchar(500),
+  `status` enum('open', 'resolved') NOT NULL DEFAULT 'open',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`reporter_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`reported_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  -- SET NULL: the report stays on file even if the group is deleted later
+  FOREIGN KEY (`group_id`) REFERENCES `meet_groups` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

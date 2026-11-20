@@ -5,7 +5,9 @@ const session = require("express-session"); //remembers who's logged in between 
 
 const express = require("express"); //imports the express module
 const app = express(); //creates the express application object
-app.use(express.json()); //parses incoming JSON requests
+//parses incoming JSON requests
+//(the limit is raised from the default 100kb because a profile photo rides along inside the JSON)
+app.use(express.json({ limit: "300kb" }));
 
 //where the React app lives, used for cors and for links back to the log in page
 //(CLIENT_ORIGIN can override it, e.g. when the front end runs on another port)
@@ -150,6 +152,7 @@ app.get("/me", requireLogin, (req, res) => {
 //app.use() plugs each file's routes into the app
 app.use(require("./routes/events"));        //PIN events and the Interested button
 app.use(require("./routes/groups"));        //groups, join requests, check-in, group chat
+app.use(require("./routes/people"));        //profiles, photos, blocking, reporting
 
 //profile page, straight from the server like the class examples
 //it reads the username out of the session, so it only works after logging in
@@ -187,6 +190,7 @@ app.get("/profile", (req, res) => {
             </dl>
             <div class="actions">
                 <a class="button button-primary" href="${CLIENT_URL}/home">Back to events</a>
+                <a class="button button-quiet" href="${CLIENT_URL}/profile">Edit profile</a>
             </div>
         </div>
     </main>`));
