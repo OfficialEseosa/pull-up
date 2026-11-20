@@ -7,6 +7,8 @@ import Avatar from "./Avatar.jsx";
 const TABS = [
     // "also" is a second address that belongs to the tab: an event's own page still counts as Events
     { to: "/home", label: "Events", also: "/events" },
+    { to: "/groups", label: "Groups" },
+    { to: "/plans", label: "My plans" },
 ];
 
 // The frame around every page you see after logging in: the top bar and the tabs.

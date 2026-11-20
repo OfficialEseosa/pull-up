@@ -73,6 +73,10 @@ function EventCard({ event, now }) {
                 {event.description && <p className="event-description">{event.description}</p>}
                 <p className="event-tags">
                     {label && <span className={"tag " + colorClass}>{label}</span>}
+                    {/* these two only show when there's something to count */}
+                    {event.group_count > 0 && (
+                        <span className="tag tag-groups">{event.group_count} {event.group_count === 1 ? "group" : "groups"} going</span>
+                    )}
                     {event.interested_count > 0 && <span className="tag">{event.interested_count} interested</span>}
                 </p>
             </div>
@@ -110,6 +114,7 @@ function PinEvents() {
     const [when, setWhen] = useState("all");
     const [category, setCategory] = useState("all");
     const [campus, setCampus] = useState("all");
+    const [onlyWithGroups, setOnlyWithGroups] = useState(false);
     const [limit, setLimit] = useState(PAGE_SIZE);
 
     // "now" is saved once when the list first appears, so every card agrees on what time it is
@@ -126,6 +131,7 @@ function PinEvents() {
         setWhen("all");
         setCategory("all");
         setCampus("all");
+        setOnlyWithGroups(false);
         setLimit(PAGE_SIZE);
     }
 
@@ -159,6 +165,8 @@ function PinEvents() {
             return false;
         if (campus !== "all" && event.campus !== campus)
             return false;
+        if (onlyWithGroups && event.group_count === 0)
+            return false;
         if (latestStart && new Date(event.starts_at) >= latestStart)
             return false;
         // the search looks in the title, the location, the host, and the description
@@ -179,7 +187,7 @@ function PinEvents() {
             groups.push({ label, events: [event] });
     }
 
-    const filtering = search !== "" || when !== "all" || category !== "all" || campus !== "all";
+    const filtering = search !== "" || when !== "all" || category !== "all" || campus !== "all" || onlyWithGroups;
 
     return (
         <section className="events" aria-label="Upcoming PIN events">
@@ -213,6 +221,9 @@ function PinEvents() {
                             {option.label}
                         </button>
                     ))}
+                    <button type="button" className="chip" aria-pressed={onlyWithGroups} onClick={() => changeFilter(setOnlyWithGroups, !onlyWithGroups)}>
+                        Groups going
+                    </button>
                 </div>
                 <div className="chip-row" role="group" aria-label="Category">
                     <button type="button" className="chip" aria-pressed={category === "all"} onClick={() => changeFilter(setCategory, "all")}>

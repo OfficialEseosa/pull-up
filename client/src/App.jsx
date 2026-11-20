@@ -4,6 +4,10 @@ import SignUp from "./pages/SignUp.jsx"
 import LogIn from "./pages/LogIn.jsx"
 import Home from "./pages/Home.jsx"
 import EventDetail from "./pages/EventDetail.jsx"
+import Groups from "./pages/Groups.jsx"
+import { NewGroup, EditGroup } from "./pages/GroupForm.jsx"
+import GroupDetail from "./pages/GroupDetail.jsx"
+import MyPlans from "./pages/MyPlans.jsx"
 import Person from "./pages/Person.jsx"
 import Profile from "./pages/Profile.jsx"
 
@@ -31,6 +35,11 @@ function App() {
       <Route element={<AppShell />}>
         <Route path="/home" element={<Home />} />
         <Route path="/events/:id" element={<EventDetail />} />
+        <Route path="/groups" element={<Groups />} />
+        <Route path="/groups/new" element={<NewGroup />} />
+        <Route path="/groups/:id" element={<GroupDetail />} />
+        <Route path="/groups/:id/edit" element={<EditGroup />} />
+        <Route path="/plans" element={<MyPlans />} />
         <Route path="/people/:id" element={<Person />} />
         <Route path="/profile" element={<Profile />} />
         {/* "*" catches every address that didn't match anything above */}
