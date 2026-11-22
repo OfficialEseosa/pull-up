@@ -10,7 +10,7 @@ const HALF_HOUR_MS = 1000 * 60 * 30;
 
 // What the form's boxes hold when it first opens: the group's current values when editing,
 // sensible guesses when starting a new one.
-function startingValues(event, group) {
+function startingValues(event, group, crewId) {
     // When the plan starts: the group's or event's own time, or tomorrow at 6 PM for a brand new plan.
     const tomorrowEvening = new Date();
     tomorrowEvening.setDate(tomorrowEvening.getDate() + 1);
@@ -29,6 +29,7 @@ function startingValues(event, group) {
         capacity: group?.capacity || 6,
         approval: group?.approval || "request",
         vibe: group?.vibe || "",
+        crew_id: crewId || "",
         details: group?.details || "",
     };
 }
@@ -36,12 +37,14 @@ function startingValues(event, group) {
 // The form itself, shared by "start a group" and "edit group".
 //   event - the PIN event the group is for (null for a custom plan)
 //   group - the group being edited (null when starting a new one)
-function GroupFormBody({ event, group }) {
+//   crews - the crews you're in, for the "who can see this" choice
+//   crewId - a crew to pre-pick (when you came from a crew's page)
+function GroupFormBody({ event, group, crews, crewId }) {
     const navigate = useNavigate();
     const isCustom = !event && !(group && group.event_id);
 
     // passing a function to useState means the starting values are worked out once, when the form first appears
-    const [form, setForm] = useState(() => startingValues(event, group));
+    const [form, setForm] = useState(() => startingValues(event, group, crewId));
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
 
@@ -74,6 +77,7 @@ function GroupFormBody({ event, group }) {
             meet_at: new Date(form.meet_at).toISOString(),
             starts_at: isCustom ? new Date(form.starts_at).toISOString() : undefined,
             event_id: event ? event.id : undefined,
+            crew_id: form.crew_id || undefined,
         };
 
         setSending(true);
@@ -148,6 +152,14 @@ function GroupFormBody({ event, group }) {
                     </BigField>
                 </div>
 
+                {/* crew-only is decided when the group is made, so it isn't offered when editing */}
+                {!group && crews.length > 0 && (
+                    <BigField label="Who can see it?" control="select" name="crew_id" value={form.crew_id} onChange={handleChange} hint="A crew-only group is hidden from everyone else, and your crew gets notified.">
+                        <option value="">Every GSU student</option>
+                        {crews.map((crew) => <option key={crew.id} value={crew.id}>Only my crew: {crew.name}</option>)}
+                    </BigField>
+                )}
+
                 <div className="field">
                     <span className="field-label" id="vibe-label">Vibe <span className="field-optional">Optional</span></span>
                     <div className="chip-wrap" role="group" aria-labelledby="vibe-label">
@@ -182,7 +194,7 @@ function GroupFormBody({ event, group }) {
     );
 }
 
-// /groups/new or /groups/new?event=123
+// /groups/new, /groups/new?event=123, or /groups/new?crew=4
 export function NewGroup() {
     // useSearchParams reads the part of the address after the question mark
     const [searchParams] = useSearchParams();
@@ -191,6 +203,7 @@ export function NewGroup() {
     const eventId = searchParams.get("event");
     // passing null to useFetch means "don't load anything", which is the case for a custom plan
     const event = useFetch(eventId ? `/events/${eventId}` : null);
+    const crews = useFetch("/crews");
 
     // a host needs a profile photo like everyone else in a group, so ask for it before they fill the form in
     if (user.photo_v === 0)
@@ -204,10 +217,10 @@ export function NewGroup() {
     if (event.error)
         return <div className="notice" role="alert"><p><strong>That event didn't load.</strong> {event.error}</p></div>;
     // wait until everything the form needs has arrived
-    if (eventId && !event.data)
+    if ((eventId && !event.data) || !crews.data)
         return <p className="page-loading">Loading...</p>;
 
-    return <GroupFormBody event={event.data?.event || null} group={null} />;
+    return <GroupFormBody event={event.data?.event || null} group={null} crews={crews.data.crews} crewId={searchParams.get("crew")} />;
 }
 
 // /groups/12/edit
@@ -225,5 +238,5 @@ export function EditGroup() {
     const group = data.group;
     // for a PIN group, the event's name and time are already on the group the server sent
     const event = group.event_id ? { id: group.event_id, title: group.title, starts_at: group.starts_at } : null;
-    return <GroupFormBody event={event} group={group} />;
+    return <GroupFormBody event={event} group={group} crews={[]} crewId="" />;
 }

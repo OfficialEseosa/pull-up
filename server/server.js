@@ -152,6 +152,7 @@ app.get("/me", requireLogin, (req, res) => {
 //app.use() plugs each file's routes into the app
 app.use(require("./routes/events"));        //PIN events and the Interested button
 app.use(require("./routes/groups"));        //groups, join requests, check-in, group chat
+app.use(require("./routes/crews"));         //crews
 app.use(require("./routes/people"));        //profiles, photos, blocking, reporting
 
 //profile page, straight from the server like the class examples

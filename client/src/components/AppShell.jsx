@@ -9,6 +9,7 @@ const TABS = [
     { to: "/home", label: "Events", also: "/events" },
     { to: "/groups", label: "Groups" },
     { to: "/plans", label: "My plans" },
+    { to: "/crews", label: "Crews" },
 ];
 
 // The frame around every page you see after logging in: the top bar and the tabs.

@@ -1759,6 +1759,64 @@ button, input {
     margin-top: 0.5rem;
 }
 
+/* ---------- Crews ---------- */
+
+.crew-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.crew-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--fast), border-color var(--fast);
+}
+
+.crew-card:has(a:hover) {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+}
+
+.crew-card h2 {
+    font-size: 1.375rem;
+}
+
+/* the "start a crew" and "join with a code" forms, side by side */
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.mini-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+
+.mini-form .field {
+    width: 100%;
+}
+
+.mini-form h2 {
+    font-size: 1.25rem;
+}
+
 /* ---------- The report pop-up ---------- */
 
 .dialog {
