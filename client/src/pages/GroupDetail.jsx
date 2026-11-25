@@ -3,11 +3,18 @@ import { Link, useLocation, useNavigate, useOutletContext, useParams } from "rea
 import api from "../api.js";
 import Avatar from "../components/Avatar.jsx";
 import { BigField } from "../components/Field.jsx";
+import GroupChat from "../components/GroupChat.jsx";
 import { StatusPill } from "../components/GroupCard.jsx";
 import ReportDialog from "../components/ReportDialog.jsx";
 import Seats from "../components/Seats.jsx";
+import { downloadCalendarFile } from "../calendar.js";
 import { MIN_GROUP_SIZE, countdown, isPast, placeText, timeLabel, whenLabel } from "../format.js";
 import { errorMessage, useFetch } from "../useFetch.js";
+
+const TWO_HOURS_MS = 1000 * 60 * 60 * 2;
+
+// what each check-in status says next to a member's name
+const ARRIVAL_LABELS = { omw: "On the way", here: "Here" };
 
 // One group's page: the plan, where and when to meet, who's in, and everything you can do about it
 function GroupDetail() {
@@ -24,7 +31,7 @@ function GroupDetail() {
     const [celebrate, setCelebrate] = useState(false); // true right after the group reaches 3 people
     const [reporting, setReporting] = useState(null);  // the person being reported, when the pop-up is open
 
-    // Check for changes every 20 seconds, so new members show up without a refresh.
+    // Check for changes every 20 seconds, so new members and check-ins show up without a refresh.
     useEffect(() => {
         const timer = setInterval(reload, 20000);
         return () => clearInterval(timer);
@@ -50,6 +57,10 @@ function GroupDetail() {
     const full = group.member_count >= group.capacity;
     const place = placeText(group.place);
     const host = { id: group.host_id, name: group.host_name, photo_v: group.host_photo_v };
+    const me = group.members.find((member) => member.id === user.id);
+    const everyoneHere = group.members.length >= MIN_GROUP_SIZE && group.members.every((member) => member.arrival === "here");
+    // the check-in buttons appear two hours before the meet up and stay until the plan is over
+    const checkInOpen = isMember && !over && new Date(group.meet_at) - new Date() < TWO_HOURS_MS;
     const untilMeet = countdown(group.meet_at);
 
     // Every button on this page does the same three things: send a request, show an error if it failed,
@@ -153,6 +164,7 @@ function GroupDetail() {
                     {whenLabel(group.meet_at)}
                     {!over && untilMeet && <span className="meet-countdown">{untilMeet}</span>}
                 </p>
+                {everyoneHere && <p className="meet-here">Everyone's here. Walk in together.</p>}
             </section>
 
             {actionError && <p className="form-alert" role="alert">{actionError}</p>}
@@ -226,6 +238,21 @@ function GroupDetail() {
                 </section>
             )}
 
+            {/* a member near meet up time: the check-in */}
+            {checkInOpen && (
+                <section className="action-box">
+                    <p><strong>Heading over?</strong> Let the group know where you are.</p>
+                    <div className="button-row" role="group" aria-label="Check in">
+                        <button className="chip" type="button" aria-pressed={me.arrival === "omw"} onClick={() => run(() => api.put(`/groups/${id}/arrival`, { arrival: me.arrival === "omw" ? "none" : "omw" }))}>
+                            On my way
+                        </button>
+                        <button className="chip" type="button" aria-pressed={me.arrival === "here"} onClick={() => run(() => api.put(`/groups/${id}/arrival`, { arrival: me.arrival === "here" ? "none" : "here" }))}>
+                            I'm here
+                        </button>
+                    </div>
+                </section>
+            )}
+
             <section className="detail-section">
                 <div className="section-head">
                     <h2>Who's in<span className="dot">.</span></h2>
@@ -246,6 +273,7 @@ function GroupDetail() {
                                 {member.id === group.host_id && <span className="role">Host</span>}
                                 {member.id === user.id && <span className="role">You</span>}
                             </div>
+                            {ARRIVAL_LABELS[member.arrival] && <span className={"pill pill-" + member.arrival}>{ARRIVAL_LABELS[member.arrival]}</span>}
                             {isHost && member.id !== user.id && !over && (
                                 <button className="link-button" type="button" onClick={() => removeMember(member)}>Remove</button>
                             )}
@@ -261,8 +289,12 @@ function GroupDetail() {
                 </section>
             )}
 
+            {/* members only: the chat and the handy buttons */}
+            {isMember && <GroupChat group={group} me={user} />}
+
             {isMember && !over && (
                 <div className="button-row">
+                    <button className="button button-quiet button-small" type="button" onClick={() => downloadCalendarFile(group)}>Add to calendar</button>
                     <button className="button button-quiet button-small" type="button" onClick={copyPlan}>{copied ? "Copied" : "Tell a friend"}</button>
                     {isHost && <Link className="button button-quiet button-small" to={`/groups/${id}/edit`}>Edit group</Link>}
                     {isHost

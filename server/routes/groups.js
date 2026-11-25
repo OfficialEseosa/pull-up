@@ -1,4 +1,4 @@
-//everything about groups: listing them, starting one, joining, requests
+//everything about groups: listing them, starting one, joining, requests, check-in, and the group chat
 const express = require("express");
 const router = express.Router(); //a mini app that server.js plugs in with app.use()
 const { db, onlyNumbers, requireLogin, requirePhoto, notify, notifyMany, cleanText, cleanDate, shortName } = require("../helpers");
@@ -375,6 +375,68 @@ router.delete("/groups/:id/members/:userId", requireLogin, async (req, res) => {
     if (result.affectedRows > 0)
         await notify(userId, `You were removed from the group for ${group.title}.`, "/groups");
     res.json({ message: "Done." });
+});
+
+//the check-in at the meeting spot: { arrival: "omw" }, { arrival: "here" }, or { arrival: "none" }
+router.put("/groups/:id/arrival", requireLogin, async (req, res) => {
+    const arrival = (req.body || {}).arrival;
+    if (!["none", "omw", "here"].includes(arrival))
+        return res.status(400).json({ message: "That's not a check-in status." });
+
+    const [result] = await db.query(
+        "UPDATE group_members SET arrival = ? WHERE group_id = ? AND user_id = ? AND status = 'member'",
+        [arrival, Number(req.params.id), req.user.id]);
+    if (result.affectedRows === 0)
+        return res.status(403).json({ message: "Only members can check in." });
+    res.json({ message: "Done." });
+});
+
+//true if this person is a full member of the group (the chat is members only)
+async function isMember(groupId, userId) {
+    const [rows] = await db.query("SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ? AND status = 'member'", [groupId, userId]);
+    return rows.length > 0;
+}
+
+//the group chat. /groups/5/messages?after=40 returns only messages newer than message 40,
+//so the page can keep asking "anything new?" without downloading the whole chat each time
+router.get("/groups/:id/messages", requireLogin, async (req, res) => {
+    const groupId = Number(req.params.id);
+    if (!(await isMember(groupId, req.user.id)))
+        return res.status(403).json({ message: "The chat is for members." });
+
+    const [messages] = await db.query(
+        `SELECT msg.id, msg.body, msg.created_at, u.id AS user_id, u.first_name, u.photo_v
+         FROM group_messages msg JOIN users u ON u.id = msg.user_id
+         WHERE msg.group_id = ? AND msg.id > ? ORDER BY msg.id LIMIT 200`,
+        [groupId, Number(req.query.after) || 0]);
+    res.json({ messages });
+});
+
+//post a message to the group chat
+router.post("/groups/:id/messages", requireLogin, async (req, res) => {
+    const groupId = Number(req.params.id);
+    const body = cleanText((req.body || {}).body, 500);
+    if (!body)
+        return res.status(400).json({ message: "Type a message first." });
+    if (!(await isMember(groupId, req.user.id)))
+        return res.status(403).json({ message: "The chat is for members." });
+
+    await db.query("INSERT INTO group_messages (group_id, user_id, body) VALUES (?, ?, ?)", [groupId, req.user.id, body]);
+
+    //tell the other members there's something new, but only once:
+    //NOT EXISTS skips anyone who still has an unread "new messages" notification for this group,
+    //so a busy chat doesn't bury people in notifications
+    const link = `/groups/${groupId}`;
+    await db.query(
+        `INSERT INTO notifications (user_id, body, link)
+         SELECT m.user_id, 'New messages in your group chat.', ?
+         FROM group_members m
+         WHERE m.group_id = ? AND m.status = 'member' AND m.user_id <> ?
+           AND NOT EXISTS (SELECT 1 FROM notifications n
+                           WHERE n.user_id = m.user_id AND n.link = ? AND n.is_read = 0 AND n.body LIKE 'New messages%')`,
+        [link, groupId, req.user.id, link]);
+
+    res.status(201).json({ message: "Sent." });
 });
 
 module.exports = router;

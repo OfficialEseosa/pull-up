@@ -1653,6 +1653,80 @@ button, input {
     gap: 1.25rem;
 }
 
+/* ---------- Group chat ---------- */
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+/* the scrolling box of messages */
+.chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 22rem;
+    padding: 1rem;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+
+/* the pinned first line with the meeting spot and the icebreaker */
+.chat-starter {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg);
+    font-size: 0.9375rem;
+}
+
+.chat-message {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    max-width: 85%;
+}
+
+/* your own messages sit on the right, in the dark color */
+.chat-message.is-mine {
+    align-self: flex-end;
+    text-align: right;
+}
+
+.chat-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.chat-bubble {
+    display: inline-block;
+    padding: 0.5rem 0.75rem;
+    /* three round corners and one tight one, like a speech bubble pointing at the sender */
+    border-radius: 1rem 1rem 1rem 0.25rem;
+    background-color: var(--bg-sunken);
+    color: var(--ink);
+    text-align: left;
+    overflow-wrap: anywhere; /* a long link breaks instead of stretching the bubble */
+}
+
+.is-mine .chat-bubble {
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    background-color: var(--ink);
+    color: white;
+}
+
+.chat-form {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chat-form .field-input {
+    flex: 1;
+}
+
 /* ---------- Forms on the logged in pages ---------- */
 
 .form-page {
