@@ -924,6 +924,38 @@ button, input {
     transform: translateX(-50%);
 }
 
+/* The bell, with the unread count on its corner */
+.bell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    color: var(--ink);
+}
+
+.bell:hover,
+.bell.active {
+    background-color: var(--bg);
+}
+
+.bell-count {
+    position: absolute;
+    top: 0.125rem;
+    right: 0;
+    display: grid;
+    place-items: center;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.25rem;
+    border-radius: var(--radius-full);
+    background-color: var(--orange);
+    color: var(--ink);
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+
 /* On a phone the tabs move to a bar along the bottom, where a thumb can reach them */
 @media (max-width: 700px) {
     .tabs {
@@ -1889,6 +1921,35 @@ button, input {
 
 .mini-form h2 {
     font-size: 1.25rem;
+}
+
+/* ---------- Notifications ---------- */
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.notification {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+}
+
+/* ones you hadn't seen yet get an orange edge */
+.notification.is-new {
+    border-left: 4px solid var(--orange);
+}
+
+.notification a {
+    color: var(--ink);
 }
 
 /* ---------- The report pop-up ---------- */

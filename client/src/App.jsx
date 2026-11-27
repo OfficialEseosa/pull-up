@@ -10,6 +10,7 @@ import GroupDetail from "./pages/GroupDetail.jsx"
 import MyPlans from "./pages/MyPlans.jsx"
 import Crews from "./pages/Crews.jsx"
 import CrewDetail from "./pages/CrewDetail.jsx"
+import Notifications from "./pages/Notifications.jsx"
 import Person from "./pages/Person.jsx"
 import Profile from "./pages/Profile.jsx"
 
@@ -44,6 +45,7 @@ function App() {
         <Route path="/plans" element={<MyPlans />} />
         <Route path="/crews" element={<Crews />} />
         <Route path="/crews/:id" element={<CrewDetail />} />
+        <Route path="/notifications" element={<Notifications />} />
         <Route path="/people/:id" element={<Person />} />
         <Route path="/profile" element={<Profile />} />
         {/* "*" catches every address that didn't match anything above */}
