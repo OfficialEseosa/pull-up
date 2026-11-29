@@ -239,6 +239,7 @@ function Profile() {
                     {/* these two are server pages, so plain links to Express instead of router Links */}
                     <a className="button button-quiet button-small" href={`${SERVER_URL}/logout`}>Log out</a>
                     <a className="button button-quiet button-small" href={`${SERVER_URL}/profile`}>Session page</a>
+                    {Boolean(profile.is_admin) && <Link className="button button-quiet button-small" to="/admin">Admin</Link>}
                     {deletePassword === null && (
                         <button className="button button-danger-quiet button-small" type="button" onClick={() => setDeletePassword("")}>Delete account</button>
                     )}

@@ -155,6 +155,7 @@ app.use(require("./routes/groups"));        //groups, join requests, check-in, g
 app.use(require("./routes/crews"));         //crews
 app.use(require("./routes/notifications")); //the bell
 app.use(require("./routes/people"));        //profiles, photos, blocking, reporting
+app.use(require("./routes/admin"));         //the admin page
 
 //profile page, straight from the server like the class examples
 //it reads the username out of the session, so it only works after logging in

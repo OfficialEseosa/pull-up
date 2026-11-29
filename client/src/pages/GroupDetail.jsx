@@ -303,6 +303,13 @@ function GroupDetail() {
                 </div>
             )}
 
+            {/* an admin who isn't the host can still take a group down */}
+            {user.is_admin && !isHost && (
+                <div className="button-row">
+                    <button className="button button-danger-quiet button-small" type="button" onClick={cancelGroup}>Remove group (admin)</button>
+                </div>
+            )}
+
             <aside className="safety">
                 <h2>Stay safe</h2>
                 <ul>

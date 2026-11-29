@@ -13,6 +13,7 @@ import CrewDetail from "./pages/CrewDetail.jsx"
 import Notifications from "./pages/Notifications.jsx"
 import Person from "./pages/Person.jsx"
 import Profile from "./pages/Profile.jsx"
+import Admin from "./pages/Admin.jsx"
 
 // What shows for an address that isn't one of the pages below
 function NotFound() {
@@ -48,6 +49,7 @@ function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/people/:id" element={<Person />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/admin" element={<Admin />} />
         {/* "*" catches every address that didn't match anything above */}
         <Route path="*" element={<NotFound />} />
       </Route>
