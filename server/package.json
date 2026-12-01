@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node --env-file=.env server.js"
+    "start": "node --env-file=.env server.js",
+    "seed": "node --env-file=.env db/seed.js",
+    "unseed": "node --env-file=.env db/seed.js --clear"
   },
   "keywords": [],
   "author": "",
