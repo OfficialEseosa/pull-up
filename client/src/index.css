@@ -220,7 +220,7 @@ button, input {
     justify-content: space-between;
     gap: 2rem;
     padding: 2.5rem 3rem;
-    background-color: var(--ink);
+    background: var(--ink) url("/doodles-light.svg") 0 0 / 420px;
     color: #e9e3df;
 }
 

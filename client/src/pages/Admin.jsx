@@ -55,7 +55,7 @@ function Admin() {
             </div>
 
             {/* four numbers that sum up the site */}
-            <dl className="stat-row">
+            <dl className="stat-row admin-stats">
                 <div><dt>Students</dt><dd>{counts.users}</dd></div>
                 <div><dt>Groups</dt><dd>{counts.groups_made}</dd></div>
                 <div><dt>Open reports</dt><dd>{counts.open_reports}</dd></div>

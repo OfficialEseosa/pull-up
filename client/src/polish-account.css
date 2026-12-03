@@ -1,0 +1,319 @@
+/* Extra polish for the sign up, log in, profile, notifications, and admin pages. Loaded after index.css. */
+
+/* ---------- Sign up and log in ---------- */
+
+/* the dark panel gets a Georgia State blue glow in the corner, on top of the doodles */
+.auth-brand {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(60rem 34rem at 110% 105%, rgb(0 57 166 / 0.85), transparent 62%),
+        url("/doodles-light.svg") 0 0 / 420px,
+        var(--ink);
+}
+
+/* keeps the copy above the decorative panther */
+.auth-brand > :not(.panther) {
+    position: relative;
+}
+
+.auth-panther {
+    top: -1.25rem;
+    right: -0.75rem;
+    width: clamp(8rem, 16vw, 13rem);
+}
+
+.auth-pitch h1 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+/* a short orange bar above the headline, like an underline that moved up */
+.auth-pitch::before {
+    content: "";
+    display: block;
+    width: 3.5rem;
+    height: 0.375rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--orange);
+}
+
+.auth-pitch p {
+    color: #f3eeea;
+}
+
+/* each step is its own see-through card with the number in an orange circle */
+.auth-steps {
+    display: grid;
+    gap: 0.625rem;
+    max-width: 26rem;
+}
+
+.auth-steps li {
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--radius-lg);
+    background-color: rgb(28 25 23 / 0.82);
+    color: white;
+}
+
+/* dark number on orange, because white on orange is too hard to read */
+.auth-steps li::before {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: var(--orange);
+    color: var(--ink);
+    font-size: 1rem;
+}
+
+/* the form sits on a white card so it lifts off the doodle wallpaper */
+.auth-form-wrap {
+    padding: 2.25rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.auth-form h2 {
+    letter-spacing: -0.01em;
+}
+
+/* a soft orange halo when you click into a box, the blue keyboard outline still shows too */
+.field-input {
+    transition: border-color var(--fast), box-shadow var(--fast), background-color var(--fast);
+}
+
+.field-input:focus:not([aria-invalid="true"]) {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px var(--orange-tint);
+}
+
+.field:focus-within > label {
+    color: var(--orange-text);
+}
+
+@media (max-width: 860px) {
+    /* on the short phone banner the panther is smaller and tucked to the right */
+    .auth-panther {
+        top: auto;
+        right: -0.5rem;
+        bottom: -0.625rem;
+        width: clamp(4.75rem, 22vw, 8rem);
+    }
+
+    .auth-pitch::before {
+        width: 2.5rem;
+        height: 0.3125rem;
+        margin-bottom: 0.875rem;
+    }
+
+    .auth-pitch p {
+        max-width: min(24ch, calc(100% - 4.5rem));
+    }
+
+    /* the steps stay hidden on phones so the banner stays short */
+    .auth-steps {
+        display: none;
+    }
+
+    .auth-main {
+        padding: 1.25rem 1rem 3rem;
+    }
+
+    .auth-form-wrap {
+        max-width: 30rem;
+        padding: 1.5rem 1.25rem;
+        box-shadow: var(--shadow-md);
+    }
+}
+
+/* ---------- Profile and person pages ---------- */
+
+/* the photo area is a tinted band so the page opens with your face, not a form */
+.form-page .photo-row {
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--orange-tint) url("/doodles.svg") 0 0 / 420px;
+}
+
+/* white gap then an orange ring around the big avatar */
+.form-page .photo-row .avatar-xl,
+.person-head .avatar-xl {
+    flex: none;
+    box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--orange), var(--shadow-md);
+}
+
+.form-page .photo-row .field-hint {
+    color: var(--text);
+}
+
+/* the person header is a blue banner like the home page hero */
+.person-head {
+    margin-top: 0.75rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--blue) url("/doodles-light.svg") 0 0 / 420px;
+    background-image: linear-gradient(120deg, rgb(0 42 124 / 0.9), rgb(0 57 166 / 0.72)), url("/doodles-light.svg");
+    background-size: auto, 420px;
+    color: white;
+}
+
+.person-head h1,
+.person-head .detail-host,
+.person-head .muted {
+    color: white;
+}
+
+.person-head h1 {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .person-head {
+        padding: 1.25rem;
+        gap: 1rem;
+    }
+
+    .person-head .avatar-xl {
+        width: 4.25rem;
+        height: 4.25rem;
+        font-size: 1.75rem;
+    }
+}
+
+/* ---------- Notifications ---------- */
+
+.notification {
+    align-items: center;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--fast), border-color var(--fast);
+}
+
+.notification:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+}
+
+/* the text takes the middle so the dot and Dismiss stay at the two ends */
+.notification > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* a dot at the start of each one, grey once you have seen it */
+.notification::before {
+    content: "";
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background-color: var(--border);
+}
+
+/* new ones get an orange dot with a soft ring and a warm background */
+.notification.is-new {
+    background-color: var(--orange-tint);
+}
+
+.notification.is-new::before {
+    background-color: var(--orange);
+    box-shadow: 0 0 0 4px rgb(255 90 54 / 0.2);
+}
+
+/* the empty state: a bell in a circle, centered */
+.notice.notice-quiet {
+    align-items: center;
+    padding: 2.5rem 1.5rem;
+    background-color: var(--surface);
+    text-align: center;
+}
+
+.notice-quiet p {
+    max-width: 42ch;
+}
+
+.quiet-bell {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background-color: var(--orange-tint);
+    color: var(--orange-text);
+}
+
+.quiet-bell svg {
+    width: 2rem;
+    height: 2rem;
+}
+
+/* ---------- Admin ---------- */
+
+/* the four numbers become cards with a blue stripe on top */
+.admin-stats div {
+    position: relative;
+    overflow: hidden;
+    padding: 1.125rem 1.25rem 1rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-stats div::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 0.25rem;
+    background-color: var(--blue);
+}
+
+.admin-stats dt {
+    font-weight: 600;
+}
+
+.admin-stats dd {
+    margin-top: 0.25rem;
+    font-size: 2.5rem;
+}
+
+/* open reports is the one that needs attention, so it gets the orange stripe */
+.admin-stats div:nth-child(3)::before {
+    background-color: var(--orange);
+}
+
+.admin-stats div:nth-child(3) {
+    background-color: var(--orange-tint);
+}
+
+.report {
+    box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Motion, only for people who have not asked for less of it ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-form-wrap {
+        animation: account-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .auth-steps li {
+        animation: account-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .auth-steps li:nth-child(2) { animation-delay: 80ms; }
+    .auth-steps li:nth-child(3) { animation-delay: 160ms; }
+
+    @keyframes account-rise {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: none; }
+    }
+}

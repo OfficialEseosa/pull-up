@@ -53,7 +53,13 @@ function Notifications() {
             </div>
 
             {notifications.length === 0 && (
-                <div className="notice">
+                <div className="notice notice-quiet">
+                    {/* a little bell drawing, just for looks */}
+                    <span className="quiet-bell" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 8h-17C3.5 16 6 15 6 9zM10 20.5a2.2 2.2 0 0 0 4 0" />
+                        </svg>
+                    </span>
                     <p><strong>All quiet.</strong> When someone asks to join your group, approves you, or changes a plan, it shows up here.</p>
                     <Link className="button button-quiet" to="/home">Browse events</Link>
                 </div>

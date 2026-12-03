@@ -1,9 +1,12 @@
 // The frame shared by the sign up and log in pages:
 // a dark panel that says what Pull Up is, next to whatever form is passed in as children
+import Panther from "./Panther.jsx";
+
 function AuthLayout({ children }) {
     return (
         <div className="auth">
             <aside className="auth-brand">
+                <Panther className="auth-panther" />
                 <p className="wordmark">Pull Up<span className="dot">.</span></p>
                 <div className="auth-pitch">
                     <h1>Never show up alone<span className="dot">.</span></h1>
