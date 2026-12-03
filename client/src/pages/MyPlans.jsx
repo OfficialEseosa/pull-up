@@ -29,7 +29,7 @@ function MyPlans() {
     return (
         <>
             {location.state?.message && <p className="flash" role="status">{location.state.message}</p>}
-            <div className="page-head">
+            <div className="page-head page-hero">
                 <div>
                     <h1>My plans<span className="dot">.</span></h1>
                     <p className="page-lede">Where you're going, and who's going with you.</p>
@@ -40,7 +40,7 @@ function MyPlans() {
             {!data && <EventSkeletons />}
 
             {data && upcoming.length === 0 && (
-                <div className="notice">
+                <div className="notice notice-friendly">
                     <p><strong>Nothing on the calendar yet.</strong> Find an event, join a group, and it'll show up here.</p>
                     <Link className="button button-quiet" to="/home">Browse events</Link>
                 </div>

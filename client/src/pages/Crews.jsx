@@ -61,7 +61,7 @@ function Crews() {
     return (
         <>
             {location.state?.message && <p className="flash" role="status">{location.state.message}</p>}
-            <div className="page-head">
+            <div className="page-head page-hero">
                 <div>
                     <h1>Crews<span className="dot">.</span></h1>
                     <p className="page-lede">Your people, saved. Start a plan for a crew and everyone in it hears about it.</p>
@@ -89,7 +89,7 @@ function Crews() {
             )}
 
             {data.crews.length === 0 && (
-                <div className="notice">
+                <div className="notice notice-friendly">
                     <p><strong>No crews yet.</strong> Met some good people at a pull up? Put them in a crew so the next plan takes one tap.</p>
                 </div>
             )}

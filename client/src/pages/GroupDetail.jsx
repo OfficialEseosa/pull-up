@@ -134,7 +134,7 @@ function GroupDetail() {
     }
 
     return (
-        <article className="detail">
+        <article className="detail group-detail">
             <Link className="back-link" to={group.event_id ? `/events/${group.event_id}` : "/groups"}>
                 {group.event_id ? "Back to the event" : "All groups"}
             </Link>

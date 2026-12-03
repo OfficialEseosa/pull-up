@@ -1225,8 +1225,9 @@ button, input {
 /* ---------- Group cards ---------- */
 
 .group-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    /* two cards side by side when there's room for both, one per row otherwise */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
     gap: 0.75rem;
     margin-top: 1rem;
 }

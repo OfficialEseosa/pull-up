@@ -41,7 +41,7 @@ function Groups() {
 
     return (
         <>
-            <div className="page-head">
+            <div className="page-head page-hero">
                 <div>
                     <h1>Groups<span className="dot">.</span></h1>
                     <p className="page-lede">Join one that's forming, or make a plan of your own and see who's down.</p>
@@ -60,7 +60,7 @@ function Groups() {
             {!data && <EventSkeletons />}
 
             {data && groups.length === 0 && (
-                <div className="notice">
+                <div className="notice notice-friendly">
                     {filter === "all"
                         ? <p><strong>No groups yet.</strong> Somebody has to go first. Pick an event or make your own plan.</p>
                         : <p><strong>No groups match that filter.</strong></p>}

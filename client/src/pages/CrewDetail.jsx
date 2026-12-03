@@ -91,7 +91,7 @@ function CrewDetail() {
     }
 
     return (
-        <article className="detail">
+        <article className="detail crew-detail">
             <Link className="back-link" to="/crews">All crews</Link>
 
             {newName === null ? (
