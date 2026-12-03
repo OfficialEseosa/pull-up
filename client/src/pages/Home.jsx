@@ -1,4 +1,5 @@
 import { Link, useLocation, useOutletContext } from "react-router";
+import Panther from "../components/Panther.jsx";
 import PinEvents from "../components/PinEvents.jsx";
 import Seats from "../components/Seats.jsx";
 import { countdown, isPast, whenLabel } from "../format.js";
@@ -48,7 +49,14 @@ function Home() {
             {next
                 // the visually hidden h1 keeps the page outline right for screen readers when the card replaces the big greeting
                 ? <><h1 className="visually-hidden">Events</h1><NextPullUp group={next} /></>
-                : <h1 className="home-title">Hey {user.first_name}, what are you pulling up to?</h1>}
+                // no plans yet: the big blue welcome banner
+                : (
+                    <section className="hero">
+                        <h1 className="home-title">Hey {user.first_name}, what are you pulling up to<span className="dot">?</span></h1>
+                        <p className="hero-lede">Everything happening at Georgia State, straight from PIN. Pick one and find your group.</p>
+                        <Panther className="hero-panther" />
+                    </section>
+                )}
 
             {/* a nudge for people with no profile picture yet */}
             {user.photo_v === 0 && (
@@ -57,7 +65,8 @@ function Home() {
                 </p>
             )}
 
-            <p className="home-lede">Everything happening at Georgia State, straight from PIN. Pick one and find your group.</p>
+            {/* the banner above already says this when there's no next pull up */}
+            {next && <p className="home-lede">Everything happening at Georgia State, straight from PIN. Pick one and find your group.</p>}
             <PinEvents />
         </>
     );

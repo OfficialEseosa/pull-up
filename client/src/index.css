@@ -34,16 +34,23 @@
     --error-bg: #fdecee;
     --focus: #1d4ed8;         /* the outline around whatever the keyboard is on */
 
+    /* Georgia State's blue, for the welcome banner and the wallpaper doodles */
+    --blue: #0039a6;
+    --blue-deep: #002a7c;
+
     /* Corners */
     --radius-sm: 6px;
     --radius-md: 10px;
-    --radius-lg: 14px;
+    --radius-lg: 18px;
     --radius-full: 999px;
 
     /* Shadows are built from two or three soft layers, which looks more natural than one hard one */
     --shadow-sm: 0 1px 2px rgb(20 14 10 / 0.06), 0 1px 1px rgb(20 14 10 / 0.04);
     --shadow-md: 0 1px 2px rgb(20 14 10 / 0.05), 0 4px 8px rgb(20 14 10 / 0.06), 0 8px 16px rgb(20 14 10 / 0.05);
 
+    --shadow-lg: 0 2px 4px rgb(20 14 10 / 0.05), 0 10px 20px rgb(20 14 10 / 0.08), 0 20px 40px rgb(20 14 10 / 0.07);
+
+    --page-width: 66rem;       /* how wide the content gets on a big screen */
     --control-height: 2.75rem; /* 44px, a comfortable size to tap on a phone */
     --topbar-height: 3.75rem;
     --fast: 120ms;             /* how long hover color changes take */
@@ -63,6 +70,17 @@ body {
     line-height: 1.55;
     color: var(--text);
     background-color: var(--bg);
+    /* the wallpaper: campus doodles from public/doodles.svg, repeated like a chat app's background.
+       fixed keeps it still while the page scrolls over it. */
+    /* the first layer is a see-through wash of the page color, which fades the doodles so text on top stays easy to read */
+    background-image: linear-gradient(rgb(247 244 242 / 0.45), rgb(247 244 242 / 0.45)), url("/doodles.svg");
+    background-size: auto, 420px;
+    background-attachment: fixed;
+}
+
+/* always leaves room for the scrollbar, so the page doesn't shift sideways between short and long pages */
+html {
+    scrollbar-gutter: stable;
 }
 
 h1, h2, h3 {
@@ -456,8 +474,20 @@ button, input {
     position: sticky;
     top: 0;
     z-index: 3;
-    background-color: var(--surface);
+    /* slightly see-through, so the page shows faintly as it scrolls under */
+    background-color: rgb(255 255 255 / 0.86);
     border-bottom: 1px solid var(--border);
+}
+
+/* The blur behind the bar lives on its own layer.
+   Putting backdrop-filter on .topbar itself would trap the phone's bottom tab bar inside it,
+   because a blurred box becomes the "screen" that position: fixed children measure against. */
+.topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    backdrop-filter: blur(12px);
 }
 
 .topbar-inner {
@@ -465,7 +495,7 @@ button, input {
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    max-width: 52rem;
+    max-width: var(--page-width);
     height: var(--topbar-height);
     margin: 0 auto;
     padding: 0 1.25rem;
@@ -513,7 +543,7 @@ button, input {
 
 /* Keeps the page content in one readable column */
 .page {
-    max-width: 52rem;
+    max-width: var(--page-width);
     margin: 0 auto;
     padding: 2rem 1.25rem 4rem;
 }
@@ -632,6 +662,7 @@ button, input {
     padding: 1.5rem;
     border: 1px dashed var(--border-strong);
     border-radius: var(--radius-lg);
+    background-color: var(--surface);
 }
 
 /* ---------- Event list ---------- */
@@ -1332,8 +1363,9 @@ button, input {
     gap: 1.5rem;
     padding: 1.75rem;
     border-radius: var(--radius-lg);
-    background-color: var(--ink);
+    background: var(--ink) url("/doodles-light.svg") 0 0 / 420px;
     color: #e9e3df;
+    box-shadow: var(--shadow-md);
 }
 
 .next-up-label,
@@ -1403,11 +1435,22 @@ button, input {
 
 /* ---------- Detail pages: one event, one group, one crew, one person ---------- */
 
+/* The page sits on a white sheet in the middle, so long text never runs over the wallpaper */
+.detail,
+.form-page {
+    margin-inline: auto;
+    padding: clamp(1rem, 0.25rem + 3vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
 .detail {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    max-width: 42rem;
+    max-width: 46rem;
 }
 
 .detail-head {
@@ -1524,7 +1567,7 @@ button, input {
 .meet-panel {
     padding: 1.5rem;
     border-radius: var(--radius-lg);
-    background-color: var(--ink);
+    background: var(--ink) url("/doodles-light.svg") 0 0 / 420px;
     color: #e9e3df;
 }
 
@@ -1772,7 +1815,7 @@ button, input {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    max-width: 38rem;
+    max-width: 42rem;
 }
 
 /* One white box of related fields. A <fieldset> with a <legend> is the html for exactly this. */
@@ -2117,4 +2160,58 @@ button, input {
 @keyframes burst {
     0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
     100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
+
+/* ---------- The welcome banner on the home page ---------- */
+
+.hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 21vw, 12rem);
+    column-gap: clamp(0.75rem, 2vw, 2rem);
+    overflow: hidden;
+    padding: clamp(1.5rem, 0.75rem + 3.5vw, 3.25rem);
+    border-radius: var(--radius-lg);
+    /* two layers: the white doodles, over a blue that deepens toward the corner */
+    background: url("/doodles-light.svg") 0 0 / 520px, linear-gradient(135deg, var(--blue), var(--blue-deep));
+    color: #dbe5fb;
+    box-shadow: var(--shadow-md);
+}
+
+.hero .home-title {
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.hero-lede {
+    grid-column: 1;
+    max-width: 38ch;
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+}
+
+.panther {
+    position: absolute;
+    height: auto;
+    opacity: 0.6;
+    transform: rotate(-12deg);
+    pointer-events: none;
+}
+
+.hero-panther {
+    right: -0.75rem;
+    bottom: -1.25rem;
+    width: clamp(6rem, 25vw, 15rem);
+}
+
+@media (max-width: 600px) {
+    .hero .home-title {
+        grid-column: 1 / -1;
+    }
+
+    .hero-panther {
+        right: -0.5rem;
+        bottom: -0.625rem;
+        max-width: 7rem;
+    }
 }

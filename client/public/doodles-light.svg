@@ -1,0 +1,78 @@
+<!-- The same wallpaper in white, for the dark panels: little line drawings of campus life, repeated like a chat app's background.
+     Each <g> is one drawing, moved into place and tilted a little with transform. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- panther paw -->
+    <g transform="translate(52 50) rotate(-18)">
+      <path d="M-9 8c0-7 4-11 9-11s9 4 9 11c0 4-4 5-9 5s-9-1-9-5z"/>
+      <ellipse cx="-12" cy="-6" rx="3.5" ry="5"/><ellipse cx="-4" cy="-13" rx="3.5" ry="5"/>
+      <ellipse cx="4" cy="-13" rx="3.5" ry="5"/><ellipse cx="12" cy="-6" rx="3.5" ry="5"/>
+    </g>
+    <!-- graduation cap -->
+    <g transform="translate(160 44) rotate(10)">
+      <path d="M-18-4 0-12 18-4 0 4z"/><path d="M-10 0v8c0 3 5 5 10 5s10-2 10-5V0"/><path d="M18-4v10"/><circle cx="18" cy="8" r="1.5"/>
+    </g>
+    <!-- music notes -->
+    <g transform="translate(262 58) rotate(-8)">
+      <path d="M-6 10V-10l14-4v20"/><circle cx="-10" cy="10" r="4"/><circle cx="4" cy="6" r="4"/>
+    </g>
+    <!-- map pin -->
+    <g transform="translate(366 46) rotate(14)">
+      <path d="M0 15c-7-9-10-13-10-18a10 10 0 0 1 20 0c0 5-3 9-10 18z"/><circle cy="-3" r="3.5"/>
+    </g>
+    <!-- coffee -->
+    <g transform="translate(104 136) rotate(8)">
+      <path d="M-10-6h18v10a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z"/><path d="M8-3h3a4 4 0 0 1 0 8h-3"/><path d="M-5-15c-2 2 2 3 0 5M1-15c-2 2 2 3 0 5"/>
+    </g>
+    <!-- star -->
+    <g transform="translate(212 142) rotate(-12)">
+      <path d="M0-14 4-4 15-4 6 3 9 14 0 7-9 14-6 3-15-4-4-4z"/>
+    </g>
+    <!-- basketball -->
+    <g transform="translate(318 148) rotate(20)">
+      <circle r="13"/><path d="M-13 0h26M0-13v26M-9-9c4 4 4 14 0 18M9-9c-4 4-4 14 0 18"/>
+    </g>
+    <!-- open book -->
+    <g transform="translate(40 232) rotate(12)">
+      <path d="M0-8c-4-3-10-3-15-2v18c5-1 11-1 15 2 4-3 10-3 15-2v-18c-5-1-11-1-15 2z"/><path d="M0-8v18"/>
+    </g>
+    <!-- chat bubble -->
+    <g transform="translate(150 238) rotate(-6)">
+      <path d="M-14-10h28a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-16l-8 7v-7h-4a3 3 0 0 1-3-3v-12a3 3 0 0 1 3-3z"/>
+      <path d="M-7-1h.1M0-1h.1M7-1h.1" stroke-width="3"/>
+    </g>
+    <!-- pizza slice -->
+    <g transform="translate(258 240) rotate(16)">
+      <path d="M-12-10c8-4 16-4 24 0L0 15z"/><circle cx="-3" cy="-3" r="2"/><circle cx="4" cy="0" r="2"/><circle cx="0" cy="6" r="1.5"/>
+    </g>
+    <!-- pennant flag -->
+    <g transform="translate(368 244) rotate(-10)">
+      <path d="M-12-14v28M-12-12l24 7-24 7"/>
+    </g>
+    <!-- ticket -->
+    <g transform="translate(98 334) rotate(-14)">
+      <path d="M-15-8h30v5a3 3 0 0 0 0 6v5h-30v-5a3 3 0 0 0 0-6z"/><path d="M5-8v16" stroke-dasharray="2 3"/>
+    </g>
+    <!-- lightning bolt -->
+    <g transform="translate(206 340) rotate(8)">
+      <path d="M3-15-8 2h7l-3 13 11-17h-7z"/>
+    </g>
+    <!-- heart -->
+    <g transform="translate(312 338) rotate(-10)">
+      <path d="M0 12C-14 2-14-10-6-10c3 0 5 2 6 4 1-2 3-4 6-4 8 0 8 12-6 22z"/>
+    </g>
+    <!-- second paw, smaller -->
+    <g transform="translate(384 348) rotate(24) scale(0.8)">
+      <path d="M-9 8c0-7 4-11 9-11s9 4 9 11c0 4-4 5-9 5s-9-1-9-5z"/>
+      <ellipse cx="-12" cy="-6" rx="3.5" ry="5"/><ellipse cx="-4" cy="-13" rx="3.5" ry="5"/>
+      <ellipse cx="4" cy="-13" rx="3.5" ry="5"/><ellipse cx="12" cy="-6" rx="3.5" ry="5"/>
+    </g>
+    <!-- little sparkles between the drawings -->
+    <path d="M110 60v10M105 65h10M300 100v8M296 104h8M20 150v8M16 154h8M214 280v8M210 284h8M400 190v8M396 194h8M30 380v8M26 384h8"/>
+  </g>
+  <!-- the Pull Up dot, scattered around -->
+  <g fill="#ff5a36" fill-opacity="0.55">
+    <circle cx="214" cy="84" r="3.5"/><circle cx="20" cy="306" r="3.5"/><circle cx="352" cy="196" r="3.5"/>
+    <circle cx="160" cy="390" r="3.5"/><circle cx="10" cy="100" r="2.5"/><circle cx="268" cy="402" r="2.5"/>
+  </g>
+</svg>
