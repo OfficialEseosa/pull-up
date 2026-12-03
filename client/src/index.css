@@ -489,6 +489,13 @@ button, input {
     text-decoration: underline;
 }
 
+/* The log out link at the end of the top bar */
+.topbar-logout {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    white-space: nowrap; /* keeps "Log out" on one line on a narrow phone */
+}
+
 /* The round badge with the person's photo or initial (the sizes are further down) */
 .avatar {
     flex-shrink: 0;

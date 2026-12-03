@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
-import api, { loginAddress } from "../api.js";
+import api, { SERVER_URL, loginAddress } from "../api.js";
 import Avatar from "./Avatar.jsx";
 
 // the main sections of the site, shown in the top bar (and along the bottom on a phone)
@@ -91,6 +91,8 @@ function AppShell() {
                             <Avatar person={user} size="sm" />
                             <span className="avatar-link-name">{user.first_name}</span>
                         </NavLink>
+                        {/* logging out is a server page, so this is a plain link to Express, not a router Link */}
+                        <a className="topbar-logout" href={`${SERVER_URL}/logout`}>Log out</a>
                     </nav>
                 </div>
             </header>

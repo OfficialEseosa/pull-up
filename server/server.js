@@ -22,8 +22,9 @@ app.use(session({
     resave: false,                      //don't save the session again if nothing changed
     saveUninitialized: false,           //don't make a session until someone actually logs in
     cookie: {
-        maxAge: 1000 * 60 * 60,         //log out automatically after an hour
-        httpOnly: true,                 //page scripts can't read the cookie
+        //no maxAge on purpose: without one the browser drops the cookie when it closes,
+        //so you stay logged in until you close the browser or press Log out
+        httpOnly: true,               //page scripts can't read the cookie
         secure: false                   //would be true once the site runs on https
     }
 }));
