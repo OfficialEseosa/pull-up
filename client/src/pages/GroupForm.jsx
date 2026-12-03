@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router";
 import api from "../api.js";
@@ -218,7 +219,7 @@ export function NewGroup() {
         return <div className="notice" role="alert"><p><strong>That event didn't load.</strong> {event.error}</p></div>;
     // wait until everything the form needs has arrived
     if ((eventId && !event.data) || !crews.data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     return <GroupFormBody event={event.data?.event || null} group={null} crews={crews.data.crews} crewId={searchParams.get("crew")} />;
 }
@@ -231,7 +232,7 @@ export function EditGroup() {
     if (error)
         return <div className="notice" role="alert"><p><strong>That group didn't load.</strong> {error}</p></div>;
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
     if (!data.group.is_host)
         return <div className="notice"><p><strong>Only the host can edit this group.</strong></p></div>;
 

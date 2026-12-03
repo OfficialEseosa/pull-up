@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useEffect } from "react";
 import { Link, useOutletContext } from "react-router";
 import api from "../api.js";
@@ -40,7 +41,7 @@ function Notifications() {
             </div>
         );
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     const notifications = data.notifications;
 

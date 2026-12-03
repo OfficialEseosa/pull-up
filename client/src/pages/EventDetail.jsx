@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import api from "../api.js";
@@ -25,7 +26,7 @@ function EventDetail() {
             </div>
         );
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     const event = data.event;
     const now = new Date();

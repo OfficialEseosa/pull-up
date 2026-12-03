@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router";
 import api from "../api.js";
@@ -29,7 +30,7 @@ function CrewDetail() {
             </div>
         );
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     const { crew, members, groups } = data;
     const memberIds = members.map((member) => member.id);

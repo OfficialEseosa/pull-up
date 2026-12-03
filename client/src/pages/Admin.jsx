@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import api from "../api.js";
@@ -22,7 +23,7 @@ function Admin() {
     if (error)
         return <div className="notice" role="alert"><p><strong>The admin page didn't load.</strong> {error}</p></div>;
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     const { counts, reports, banned } = data;
 

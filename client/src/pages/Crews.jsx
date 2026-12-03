@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import api from "../api.js";
@@ -55,7 +56,7 @@ function Crews() {
             </div>
         );
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     return (
         <>

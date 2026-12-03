@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useOutletContext } from "react-router";
 import api, { SERVER_URL } from "../api.js";
@@ -166,7 +167,7 @@ function Profile() {
     if (error)
         return <div className="notice" role="alert"><p><strong>Your profile didn't load.</strong> {error}</p></div>;
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     const { profile, stats } = data;
 

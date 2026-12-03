@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import api from "../api.js";
@@ -48,7 +49,7 @@ function GroupDetail() {
             </div>
         );
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     const group = data.group;
     const isMember = group.my_status === "member";

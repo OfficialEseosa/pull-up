@@ -1,3 +1,4 @@
+import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import api from "../api.js";
@@ -23,7 +24,7 @@ function Person() {
             </div>
         );
     if (!data)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
 
     const { person, stats, groups } = data;
 

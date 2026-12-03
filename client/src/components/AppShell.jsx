@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
 import api, { SERVER_URL, loginAddress } from "../api.js";
 import Avatar from "./Avatar.jsx";
+import Loader from "./Loader.jsx";
 
 // the main sections of the site, shown in the top bar (and along the bottom on a phone)
 const TABS = [
@@ -51,7 +52,7 @@ function AppShell() {
     }, [location.pathname, loggedIn]);
 
     if (user === undefined)
-        return <p className="page-loading">Loading...</p>;
+        return <Loader />;
     // no session means not logged in, so back to the log in page
     if (user === null)
         // (loginAddress adds "?from=" with this page's address, so logging in brings them straight back)
