@@ -28,7 +28,7 @@ function groupLabel(event, now) {
     return dayLabel(event.starts_at);
 }
 
-// The square picture on an event. Falls back to a colored tile with a letter when PIN has no picture.
+// The picture on an event (a wide poster in the grid, a square on the event's own page). Falls back to a colored tile with a letter when PIN has no picture.
 export function EventMedia({ event }) {
     // flips to true if the picture's address turns out to be broken, so we can show the placeholder instead
     const [imageFailed, setImageFailed] = useState(false);
@@ -47,16 +47,25 @@ export function EventMedia({ event }) {
     );
 }
 
-// One event in the list
-function EventCard({ event, now }) {
+// One event in the grid: the poster on top, the details under it, like a flyer on a board
+// (index is the card's place in its row of the list, used to stagger the fade in)
+function EventCard({ event, now, index }) {
     const label = CATEGORIES[event.category];
     const colorClass = "cat-" + String(event.category || "none").toLowerCase();
     const started = new Date(event.starts_at) <= now;
     const place = placeText(event.location);
 
     return (
-        <article className="event">
-            <EventMedia event={event} />
+        // --i feeds the animation-delay in index.css, so the cards appear one after another
+        <article className="event" style={{ "--i": Math.min(index, 8) }}>
+            <div className="event-poster">
+                <EventMedia event={event} />
+                {/* the labels sit on top of the poster's corners */}
+                {label && <span className={"tag poster-tag " + colorClass}>{label}</span>}
+                {event.group_count > 0 && (
+                    <span className="tag poster-tag poster-tag-groups">{event.group_count} {event.group_count === 1 ? "group" : "groups"} going</span>
+                )}
+            </div>
             <div className="event-body">
                 <p className={started ? "event-time is-live" : "event-time"}>
                     {started && !isOngoing(event, now) && <span className="live-dot" aria-hidden="true"></span>}
@@ -69,28 +78,23 @@ function EventCard({ event, now }) {
                     <Link to={`/events/${event.id}`}>{event.title}</Link>
                 </h3>
                 {place && <p className="event-place">{place}</p>}
-                {/* React shows this as plain text, so nothing in a description can run as html */}
-                {event.description && <p className="event-description">{event.description}</p>}
-                <p className="event-tags">
-                    {label && <span className={"tag " + colorClass}>{label}</span>}
-                    {/* these two only show when there's something to count */}
-                    {event.group_count > 0 && (
-                        <span className="tag tag-groups">{event.group_count} {event.group_count === 1 ? "group" : "groups"} going</span>
-                    )}
-                    {event.interested_count > 0 && <span className="tag">{event.interested_count} interested</span>}
-                </p>
+                {/* only shows when there's someone to count */}
+                {event.interested_count > 0 && <p className="event-interested">{event.interested_count} interested</p>}
             </div>
+            {/* who's putting it on, along the bottom edge of the card */}
+            {event.host && <p className="event-host">{event.host}</p>}
         </article>
     );
 }
 
-// Gray placeholder rows shaped like event cards, shown while the real ones load
-export function EventSkeletons() {
+// Gray placeholders shaped like the cards, shown while the real ones load.
+// The events page passes grid so they match its poster cards; the group lists keep the plain rows.
+export function EventSkeletons({ grid = false }) {
     return (
         // aria-busy tells screen readers this area is still loading
-        <div className="event-list" aria-busy="true">
+        <div className={grid ? "event-grid" : "event-list"} aria-busy="true">
             <p className="visually-hidden">Loading</p>
-            {[1, 2, 3, 4, 5].map((n) => (
+            {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div className="event skeleton" key={n} aria-hidden="true">
                     <div className="event-media"></div>
                     <div className="event-body">
@@ -143,7 +147,7 @@ function PinEvents() {
             </div>
         );
     if (!data)
-        return <EventSkeletons />;
+        return <EventSkeletons grid />;
 
     const events = data.events;
     // only offer the categories and campuses that actually have events right now
@@ -260,9 +264,9 @@ function PinEvents() {
                 <section className="day" key={group.label}>
                     {/* the orange period matches the one in the Pull Up logo */}
                     <h2 className="day-heading">{group.label}<span className="dot">.</span></h2>
-                    <div className="event-list">
+                    <div className="event-grid">
                         {/* key lets React tell the cards apart, PIN's event id is already unique */}
-                        {group.events.map((event) => <EventCard key={event.id} event={event} now={now} />)}
+                        {group.events.map((event, index) => <EventCard key={event.id} event={event} now={now} index={index} />)}
                     </div>
                 </section>
             ))}
