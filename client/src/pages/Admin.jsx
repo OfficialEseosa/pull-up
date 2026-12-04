@@ -2,6 +2,7 @@ import Loader from "../components/Loader.jsx";
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import api from "../api.js";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { timeAgo } from "../format.js";
 import { errorMessage, useFetch } from "../useFetch.js";
 
@@ -11,6 +12,8 @@ function Admin() {
     // passing null skips the request entirely for someone who isn't an admin
     const { data, error, reload } = useFetch(user.is_admin ? "/admin/overview" : null);
     const [actionError, setActionError] = useState("");
+    // the "are you sure?" pop-up that's open right now, or null when there isn't one
+    const [ask, setAsk] = useState(null);
 
     // the server refuses non-admins anyway, this just shows a friendlier page than an error
     if (!user.is_admin)
@@ -38,11 +41,15 @@ function Admin() {
     }
 
     function setBan(userId, name, shouldBan) {
-        const question = shouldBan
-            ? `Ban ${name}? They'll be logged out and the groups they host will be cancelled.`
-            : `Let ${name} back in?`;
-        if (window.confirm(question))
-            run(() => api.put(`/admin/users/${userId}/ban`, { banned: shouldBan }));
+        setAsk({
+            title: shouldBan ? `Ban ${name}?` : `Let ${name} back in?`,
+            text: shouldBan ? "They'll be logged out and the groups they host will be cancelled." : "They'll be able to log in again.",
+            confirmLabel: shouldBan ? "Ban" : "Let them back in",
+            onConfirm: () => {
+                setAsk(null);
+                run(() => api.put(`/admin/users/${userId}/ban`, { banned: shouldBan }));
+            },
+        });
     }
 
     return (
@@ -110,6 +117,7 @@ function Admin() {
                     ))}
                 </ul>
             </section>
+            {ask && <ConfirmDialog {...ask} onCancel={() => setAsk(null)} />}
         </>
     );
 }

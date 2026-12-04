@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router";
 import api from "../api.js";
 import Avatar from "../components/Avatar.jsx";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { Field } from "../components/Field.jsx";
 import { whenLabel } from "../format.js";
 import { errorMessage, useFetch } from "../useFetch.js";
@@ -21,6 +22,8 @@ function CrewDetail() {
     const [formError, setFormError] = useState("");
     const [newName, setNewName] = useState(null); // null means the rename box is closed
     const [copied, setCopied] = useState(false);
+    // the "are you sure?" pop-up that's open right now, or null when there isn't one
+    const [ask, setAsk] = useState(null);
 
     if (error)
         return (
@@ -75,10 +78,15 @@ function CrewDetail() {
         }
     }
 
+    // the button only opens the "are you sure?" pop-up; leaveOrDelete runs if they say yes
+    function askToLeaveOrDelete() {
+        setAsk(crew.is_owner
+            ? { title: "Delete this crew?", text: "It's deleted for everyone in it, and it can't be undone.", confirmLabel: "Delete crew", onConfirm: leaveOrDelete }
+            : { title: "Leave this crew?", text: "You'll stop seeing its plans.", confirmLabel: "Leave crew", onConfirm: leaveOrDelete });
+    }
+
     async function leaveOrDelete() {
-        const question = crew.is_owner ? "Delete this crew for everyone?" : "Leave this crew?";
-        if (!window.confirm(question))
-            return;
+        setAsk(null);
         try {
             if (crew.is_owner)
                 await api.delete(`/crews/${id}`);
@@ -185,10 +193,11 @@ function CrewDetail() {
             )}
 
             <div className="button-row">
-                <button className="button button-danger-quiet button-small" type="button" onClick={leaveOrDelete}>
+                <button className="button button-danger-quiet button-small" type="button" onClick={askToLeaveOrDelete}>
                     {crew.is_owner ? "Delete crew" : "Leave crew"}
                 </button>
             </div>
+            {ask && <ConfirmDialog {...ask} onCancel={() => setAsk(null)} />}
         </article>
     );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import api from "../api.js";
 import Avatar from "../components/Avatar.jsx";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { BigField } from "../components/Field.jsx";
 import GroupChat from "../components/GroupChat.jsx";
 import { StatusPill } from "../components/GroupCard.jsx";
@@ -29,6 +30,8 @@ function GroupDetail() {
     const [actionError, setActionError] = useState("");
     const [busy, setBusy] = useState(false);
     const [copied, setCopied] = useState(false);
+    // the "are you sure?" pop-up that's open right now, or null when there isn't one
+    const [ask, setAsk] = useState(null);
     const [celebrate, setCelebrate] = useState(false); // true right after the group reaches 3 people
     const [reporting, setReporting] = useState(null);  // the person being reported, when the pop-up is open
 
@@ -94,10 +97,14 @@ function GroupDetail() {
     }
 
     function leave() {
-        // window.confirm is the browser's own "are you sure?" box, it returns true if they press OK
-        if (isMember && !window.confirm("Leave this group? Your spot opens up for someone else."))
-            return;
-        run(() => api.delete(`/groups/${id}/join`));
+        const go = () => {
+            setAsk(null);
+            run(() => api.delete(`/groups/${id}/join`));
+        };
+        // taking back a request needs no warning, but leaving a group you're in gets an "are you sure?"
+        if (!isMember)
+            return go();
+        setAsk({ title: "Leave this group?", text: "Your spot opens up for someone else.", confirmLabel: "Leave group", onConfirm: go });
     }
 
     function answerRequest(person, action) {
@@ -105,13 +112,24 @@ function GroupDetail() {
     }
 
     function removeMember(person) {
-        if (window.confirm(`Remove ${person.name} from the group?`))
-            run(() => api.delete(`/groups/${id}/members/${person.id}`));
+        setAsk({
+            title: `Remove ${person.name}?`,
+            text: "They'll be taken out of the group.",
+            confirmLabel: "Remove",
+            onConfirm: () => {
+                setAsk(null);
+                run(() => api.delete(`/groups/${id}/members/${person.id}`));
+            },
+        });
+    }
+
+    // the Cancel group button only opens the "are you sure?" pop-up; this runs if they say yes
+    function askToCancel() {
+        setAsk({ title: "Cancel this group?", text: "Everyone in it will be told, and it can't be undone.", confirmLabel: "Cancel group", onConfirm: cancelGroup });
     }
 
     async function cancelGroup() {
-        if (!window.confirm("Cancel this group? Everyone in it will be told."))
-            return;
+        setAsk(null);
         try {
             await api.delete(`/groups/${id}`);
             navigate("/plans", { state: { message: "The group was cancelled." } });
@@ -299,7 +317,7 @@ function GroupDetail() {
                     <button className="button button-quiet button-small" type="button" onClick={copyPlan}>{copied ? "Copied" : "Tell a friend"}</button>
                     {isHost && <Link className="button button-quiet button-small" to={`/groups/${id}/edit`}>Edit group</Link>}
                     {isHost
-                        ? <button className="button button-danger-quiet button-small" type="button" onClick={cancelGroup}>Cancel group</button>
+                        ? <button className="button button-danger-quiet button-small" type="button" onClick={askToCancel}>Cancel group</button>
                         : <button className="button button-danger-quiet button-small" type="button" onClick={leave}>Can't make it</button>}
                 </div>
             )}
@@ -307,7 +325,7 @@ function GroupDetail() {
             {/* an admin who isn't the host can still take a group down */}
             {user.is_admin && !isHost && (
                 <div className="button-row">
-                    <button className="button button-danger-quiet button-small" type="button" onClick={cancelGroup}>Remove group (admin)</button>
+                    <button className="button button-danger-quiet button-small" type="button" onClick={askToCancel}>Remove group (admin)</button>
                 </div>
             )}
 
@@ -327,6 +345,7 @@ function GroupDetail() {
             </aside>
 
             {reporting && <ReportDialog person={reporting} groupId={group.id} onClose={() => setReporting(null)} />}
+            {ask && <ConfirmDialog {...ask} onCancel={() => setAsk(null)} />}
         </article>
     );
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import api from "../api.js";
 import Avatar from "../components/Avatar.jsx";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import ReportDialog from "../components/ReportDialog.jsx";
 import { showUpLine, whenLabel } from "../format.js";
 import { errorMessage, useFetch } from "../useFetch.js";
@@ -14,6 +15,8 @@ function Person() {
     const { data, error, reload } = useFetch(`/people/${id}`);
     const [reporting, setReporting] = useState(false);
     const [actionError, setActionError] = useState("");
+    // the "are you sure?" pop-up that's open right now, or null when there isn't one
+    const [ask, setAsk] = useState(null);
 
     if (error)
         return (
@@ -28,16 +31,21 @@ function Person() {
 
     const { person, stats, groups } = data;
 
+    // unblocking happens right away, but blocking gets an "are you sure?" first
+    function blockOrUnblock() {
+        if (person.blocked_by_me)
+            return toggleBlock();
+        setAsk({ title: `Block ${person.name}?`, text: "You won't see each other's groups, and they won't be told.", confirmLabel: "Block", onConfirm: toggleBlock });
+    }
+
     async function toggleBlock() {
+        setAsk(null);
         setActionError("");
         try {
-            if (person.blocked_by_me) {
+            if (person.blocked_by_me)
                 await api.delete(`/people/${id}/block`);
-            } else {
-                if (!window.confirm(`Block ${person.name}? You won't see each other's groups, and they won't be told.`))
-                    return;
+            else
                 await api.post(`/people/${id}/block`);
-            }
             reload();
         } catch (err) {
             setActionError(errorMessage(err));
@@ -81,7 +89,7 @@ function Person() {
                 </div>
             ) : (
                 <div className="button-row">
-                    <button className="button button-quiet button-small" type="button" onClick={toggleBlock}>
+                    <button className="button button-quiet button-small" type="button" onClick={blockOrUnblock}>
                         {person.blocked_by_me ? "Unblock" : "Block"}
                     </button>
                     <button className="button button-danger-quiet button-small" type="button" onClick={() => setReporting(true)}>Report</button>
@@ -89,6 +97,7 @@ function Person() {
             )}
 
             {reporting && <ReportDialog person={person} groupId={null} onClose={() => setReporting(false)} />}
+            {ask && <ConfirmDialog {...ask} onCancel={() => setAsk(null)} />}
         </article>
     );
 }
