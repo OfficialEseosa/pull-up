@@ -2,6 +2,13 @@
 //so they can't use the React app's index.css. This file gives them the same look:
 //page() wraps a piece of html in a full document with the Pull Up fonts and colors.
 
+//where the React app lives (same setting server.js uses), so these pages can borrow its doodle wallpaper
+const CLIENT_URL = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+
+//the Georgia State panther logo, the same picture the home page banner uses (client/public/gsu-panther.png)
+//alt="" because it's decoration, there's nothing here for a screen reader to say
+const PANTHER = `<img class="panther" src="${CLIENT_URL}/gsu-panther.png" alt="" width="500" height="424">`;
+
 //The same colors and sizes as client/src/index.css, just the ones these pages need
 const STYLES = `
     :root {
@@ -19,6 +26,8 @@ const STYLES = `
         --orange-hover: #ff7453;
         --orange-text: #c23410;
         --focus: #1d4ed8;
+        --blue: #0039a6;
+        --blue-deep: #002a7c;
         --shadow-md: 0 1px 2px rgb(20 14 10 / 0.05), 0 4px 8px rgb(20 14 10 / 0.06), 0 8px 16px rgb(20 14 10 / 0.05);
     }
 
@@ -30,6 +39,9 @@ const STYLES = `
         line-height: 1.55;
         color: var(--text);
         background-color: var(--bg);
+        /* the same doodle wallpaper as the React app, faded a little by the see-through layer on top */
+        background-image: linear-gradient(rgb(247 244 242 / 0.45), rgb(247 244 242 / 0.45)), url("${CLIENT_URL}/doodles.svg");
+        background-size: auto, 420px;
     }
 
     h1 {
@@ -99,7 +111,7 @@ const STYLES = `
         max-width: 30rem;
         padding: 2rem;
         border: 1px solid var(--border);
-        border-radius: 14px;
+        border-radius: 18px;
         background-color: var(--surface);
         box-shadow: var(--shadow-md);
     }
@@ -139,9 +151,67 @@ const STYLES = `
         min-height: 100vh;
         padding: 1.5rem;
     }
-    .centered .card { width: 100%; max-width: 26rem; }
-    .centered h1 { margin-top: 1.5rem; }
+    /* overflow: hidden trims the blue banner to the card's round corners */
+    .centered .card { width: 100%; max-width: 26rem; padding: 0; overflow: hidden; }
+    .centered h1 { margin-top: 0; }
     .centered p { margin-top: 0.5rem; }
+
+    /* the blue banner across the top of a message card, with the logo and the panther */
+    .banner {
+        position: relative; /* the panther is placed against this box */
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        min-height: 9.5rem;
+        padding: 1.5rem 2rem;
+        background: url("${CLIENT_URL}/doodles-light.svg") 0 0 / 420px, linear-gradient(135deg, var(--blue), var(--blue-deep));
+    }
+    .banner .wordmark { position: relative; color: white; font-size: 2.25rem; }
+    /* tilted and a little see-through, the same way it sits on the home page banner */
+    .panther {
+        position: absolute;
+        right: -0.5rem;
+        bottom: -1rem;
+        width: 8.5rem;
+        height: auto;
+        opacity: 0.6;
+        transform: rotate(-12deg);
+    }
+    .message { padding: 1.75rem 2rem 2rem; }
+
+    /* the logo's dot is drawn as a real circle here so it can move */
+    .bounce-dot {
+        display: inline-block;
+        width: 0.24em;
+        height: 0.24em;
+        margin-left: 0.06em;
+        border-radius: 999px;
+        background-color: var(--orange);
+        transform-origin: center bottom;
+    }
+
+    /* only people who haven't asked their computer to reduce motion get the animations */
+    @media (prefers-reduced-motion: no-preference) {
+        /* the card floats up into place, then the dot drops in and bounces to a stop */
+        .centered .card { animation: rise 420ms ease-out backwards; }
+        .bounce-dot { animation: drop 1.1s 250ms backwards; }
+        .button { transition: background-color 120ms, transform 120ms; }
+        .button:active { transform: scale(0.97); }
+    }
+
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(1rem); }
+    }
+
+    /* falls from above the logo, squashes when it lands, then two smaller bounces */
+    @keyframes drop {
+        0% { transform: translateY(-3em); opacity: 0; animation-timing-function: ease-in; }
+        35% { transform: translateY(0) scale(1.3, 0.7); opacity: 1; animation-timing-function: ease-out; }
+        55% { transform: translateY(-0.9em); animation-timing-function: ease-in; }
+        72% { transform: translateY(0) scale(1.15, 0.85); animation-timing-function: ease-out; }
+        86% { transform: translateY(-0.3em); animation-timing-function: ease-in; }
+        100% { transform: translateY(0); }
+    }
 `;
 
 //wraps a page's html in everything a full document needs
@@ -166,17 +236,22 @@ ${body}
 </html>`;
 }
 
-//a small centered card with a heading, one line of text, and one button
+//a small centered card: a blue banner with the logo, then a heading, one line of text, and one button
 //used for "you're logged out" and the other short messages
 function messagePage(title, heading, text, linkUrl, linkText) {
     return page(title, `
     <main class="centered">
         <div class="card">
-            <span class="wordmark">Pull Up<span class="dot">.</span></span>
-            <h1>${heading}</h1>
-            <p class="muted">${text}</p>
-            <div class="actions">
-                <a class="button button-primary" href="${linkUrl}">${linkText}</a>
+            <div class="banner">
+                ${PANTHER}
+                <span class="wordmark">Pull Up<span class="bounce-dot"></span></span>
+            </div>
+            <div class="message">
+                <h1>${heading}</h1>
+                <p class="muted">${text}</p>
+                <div class="actions">
+                    <a class="button button-primary" href="${linkUrl}">${linkText}</a>
+                </div>
             </div>
         </div>
     </main>`);
